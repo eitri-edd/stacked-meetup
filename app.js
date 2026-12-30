@@ -22,7 +22,7 @@ const els = {
   statVideos: document.getElementById("stat-videos"),
   statSharings: document.getElementById("stat-sharings"),
   statHours: document.getElementById("stat-hours"),
-  statModel: document.getElementById("stat-model"),
+  statLatest: document.getElementById("stat-latest"),
   windowLabel: document.getElementById("window-label"),
   ledgerTracks: document.getElementById("ledger-tracks"),
   tabSessions: document.getElementById("tab-sessions"),
@@ -39,8 +39,6 @@ const els = {
   emptyState: document.getElementById("empty-state"),
   resetFiltersBtn: document.getElementById("reset-filters-btn"),
   jumpPointersBtn: document.getElementById("jump-pointers-btn"),
-  archiveNote: document.getElementById("archive-note"),
-  noteCardContent: document.getElementById("note-card-content"),
   dialog: document.getElementById("session-dialog"),
   dialogMeta: document.getElementById("dialog-meta"),
   dialogTitle: document.getElementById("dialog-title"),
@@ -258,7 +256,8 @@ function renderStats() {
   els.statSharings.textContent = d.total_sharings;
   const totalSeconds = (d.videos || []).reduce((acc, v) => acc + (v.duration_seconds || 0), 0);
   els.statHours.textContent = `${(totalSeconds / 3600).toFixed(1)}h`;
-  els.statModel.textContent = d.model || "gemini-helium";
+  const latestDate = d.videos?.[0]?.date;
+  els.statLatest.textContent = latestDate ? formatDateReadable(latestDate) : "—";
   if (d.window_label) {
     els.windowLabel.textContent = d.window_label.replace("Last 6 Months ", "").replace(/[()]/g, "");
   }
@@ -274,17 +273,6 @@ function renderStats() {
         `<span class="track-badge ${trackClass(track)}">${escapeHtml(track)} · ${count}</span>`
     )
     .join("");
-
-  if (d.skipped_videos && d.skipped_videos.length > 0) {
-    const items = d.skipped_videos
-      .map(
-        (sv) =>
-          `<a href="${escapeHtml(sv.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(sv.title)}</a> (${escapeHtml(sv.date)}) — ${escapeHtml(sv.reason)}`
-      )
-      .join("; ");
-    els.noteCardContent.innerHTML = `<strong>Archive coverage note:</strong> ${d.total_videos} of ${d.total_videos + d.skipped_videos.length} playlist videos from the last 6 months were summarized. Excluded: ${items}.`;
-    els.archiveNote.hidden = false;
-  }
 }
 
 function renderDimensionsHtml(sh, focusDimension = "all") {
@@ -444,8 +432,6 @@ function openSessionModal(videoId) {
     <span>${escapeHtml(formatDateReadable(video.date))}</span>
     <span>·</span>
     <span>${escapeHtml(video.duration)}</span>
-    <span>·</span>
-    <span>${escapeHtml(video.filename)}</span>
   `;
   els.dialogTitle.textContent = video.title;
   els.dialogMdLink.href = video.markdown_path;

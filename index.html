@@ -13,7 +13,7 @@
     } catch {}
   </script>
   <title>STACK Meetups Compendium — 6-Month Video Summaries &amp; Key Pointers</title>
-  <meta name="description" content="Practitioner-grade summaries and compiled key pointers (challenges, solutions, lessons learnt, and takeaways) from GovTech Singapore's STACK Meetups playlist over the last 6 months, generated with the Gemini API.">
+  <meta name="description" content="Practitioner summaries and compiled key pointers (challenges, solutions, lessons learnt, and takeaways) from GovTech Singapore's STACK Meetups playlist over the last 6 months.">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23b83724'/%3E%3Ctext x='16' y='23' text-anchor='middle' font-family='Georgia,serif' font-weight='700' font-size='20' fill='%23ffffff'%3ES%3C/text%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -58,26 +58,26 @@
     <section class="hero" aria-labelledby="hero-heading">
       <div class="container hero-grid">
         <div class="hero-copy">
-          <p class="kicker">GovTech Singapore · STACK Community · Gemini API Digest</p>
+          <p class="kicker">GovTech Singapore · STACK Community</p>
           <h1 id="hero-heading">Engineering, AI, Data &amp; Security Insights — Distilled</h1>
           <p class="hero-lead">
-            Structured practitioner summaries and cross-session key pointers from the last 6 months of STACK Meetups. Every talk is broken down into its core <strong>Challenge to Solve</strong>, <strong>Solution</strong>, <strong>Lessons Learnt</strong>, and <strong>Key Pointers</strong>, backed by individual <code>&lt;date&gt;.md</code> archives.
+            Structured practitioner summaries and cross-session key pointers from the last 6 months of STACK Meetups. Every talk is broken down into its core <strong>Challenge to Solve</strong>, <strong>Solution</strong>, <strong>Lessons Learnt</strong>, and <strong>Key Pointers</strong>.
           </p>
           <div class="hero-actions">
             <a href="#workspace" class="btn btn-primary" id="explore-sessions-btn">Browse Session Archive</a>
             <button type="button" class="btn btn-secondary" id="jump-pointers-btn">Explore Compiled Pointers</button>
-            <a href="summaries/compiled-pointers.md" class="btn btn-ghost">View compiled-pointers.md</a>
+            <a href="summaries/compiled-pointers.md" class="btn btn-ghost">View Markdown Index</a>
           </div>
         </div>
 
-        <aside class="hero-ledger" aria-label="Compendium statistics">
+        <aside class="hero-ledger" aria-label="Meetup overview">
           <div class="ledger-header">
-            <span class="mono-label">ARCHIVE LEDGER</span>
+            <span class="mono-label">PLAYLIST OVERVIEW</span>
             <span class="mono-label" id="window-label">Jul – Nov 2026</span>
           </div>
           <dl class="ledger-stats">
             <div class="ledger-stat">
-              <dt>Sessions Summarized</dt>
+              <dt>Meetup Sessions</dt>
               <dd id="stat-videos">—</dd>
             </div>
             <div class="ledger-stat">
@@ -85,12 +85,12 @@
               <dd id="stat-sharings">—</dd>
             </div>
             <div class="ledger-stat">
-              <dt>Hours Distilled</dt>
+              <dt>Total Runtime</dt>
               <dd id="stat-hours">—</dd>
             </div>
             <div class="ledger-stat">
-              <dt>Gemini Model</dt>
-              <dd id="stat-model" class="mono-dd">—</dd>
+              <dt>Latest Session</dt>
+              <dd id="stat-latest" class="mono-dd">—</dd>
             </div>
           </dl>
           <div class="ledger-tracks" id="ledger-tracks" aria-label="Breakdown by track"></div>
@@ -168,12 +168,6 @@
         </noscript>
       </div>
     </section>
-
-    <section class="archive-note" id="archive-note" hidden aria-label="Coverage note">
-      <div class="container">
-        <div class="note-card" id="note-card-content"></div>
-      </div>
-    </section>
   </main>
 
   <footer class="site-footer">
@@ -181,40 +175,46 @@
       <div>
         <p class="footer-title">STACK Meetups Compendium</p>
         <p class="footer-meta">
-          Source playlist by <a href="https://youtube.com/playlist?list=PLEpmxnWUCorme1Fke_7I5rZYUJhnkclGE" target="_blank" rel="noopener noreferrer">Government Technology Agency of Singapore (GovTech)</a>.
-          Summaries generated with the Gemini Interactions API and archived as individual <code>&lt;date&gt;.md</code> files.
+          Talk summaries and key pointers from <a href="https://youtube.com/playlist?list=PLEpmxnWUCorme1Fke_7I5rZYUJhnkclGE" target="_blank" rel="noopener noreferrer">GovTech Singapore's STACK Meetups playlist</a>.
         </p>
       </div>
       <div class="footer-links">
-        <a href="summaries/compiled-pointers.md">compiled-pointers.md</a>
-        <a href="data/summaries.json">summaries.json</a>
+        <a href="summaries/compiled-pointers.md">Compiled Pointers (.md)</a>
+        <a href="https://youtube.com/playlist?list=PLEpmxnWUCorme1Fke_7I5rZYUJhnkclGE" target="_blank" rel="noopener noreferrer">YouTube Playlist &#8599;</a>
         <a href="https://github.com/eitri-edd/stacked-meetup" target="_blank" rel="noopener noreferrer">GitHub Repo &#8599;</a>
       </div>
     </div>
   </footer>
 
-  <!-- Native Modal Dialog for Full Session Summary -->
+  <!-- Full-Screen Native Modal Reader for Session Summary -->
   <dialog id="session-dialog" class="session-dialog" closedby="any" aria-labelledby="dialog-title">
     <div class="dialog-shell">
       <header class="dialog-header">
-        <div class="dialog-meta-row" id="dialog-meta"></div>
-        <div class="dialog-actions">
-          <button type="button" id="copy-md-btn" class="btn btn-ghost btn-sm">Copy Markdown</button>
-          <a id="dialog-md-link" href="#" class="btn btn-ghost btn-sm">View .md</a>
-          <a id="dialog-yt-link" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">Watch &#8599;</a>
-          <form method="dialog">
-            <button type="submit" class="icon-button dialog-close" aria-label="Close session summary" autofocus>
-              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M18 6 6 18M6 6l12 12"/>
-              </svg>
-            </button>
-          </form>
+        <div class="dialog-header-inner">
+          <div class="dialog-left-group">
+            <form method="dialog">
+              <button type="submit" class="btn btn-secondary btn-sm dialog-close-btn" aria-label="Close session summary" autofocus>
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M19 12H5M12 19l-7-7 7-7"/>
+                </svg>
+                <span>Back</span>
+              </button>
+            </form>
+            <div class="dialog-meta-row" id="dialog-meta"></div>
+          </div>
+          <div class="dialog-actions">
+            <button type="button" id="copy-md-btn" class="btn btn-ghost btn-sm">Copy Markdown</button>
+            <a id="dialog-md-link" href="#" class="btn btn-ghost btn-sm">View .md</a>
+            <a id="dialog-yt-link" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">Watch Video &#8599;</a>
+          </div>
         </div>
       </header>
 
       <div class="dialog-body" id="dialog-body">
-        <h1 id="dialog-title" class="dialog-title"></h1>
-        <div id="dialog-content"></div>
+        <div class="dialog-reading-column">
+          <h1 id="dialog-title" class="dialog-title"></h1>
+          <div id="dialog-content"></div>
+        </div>
       </div>
     </div>
   </dialog>
