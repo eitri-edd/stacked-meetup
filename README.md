@@ -1,1 +1,38 @@
-# stacked-meetup
+# STACK Meetups Compendium (Last 6 Months)
+
+Practitioner-grade summaries and compiled key pointers (**Challenge to Solve**, **Solution**, **Lessons Learnt**, and **Key Pointers**) for the last 6 months of GovTech Singapore's [STACK Meetups playlist](https://youtube.com/playlist?list=PLEpmxnWUCorme1Fke_7I5rZYUJhnkclGE), generated using the **Gemini Interactions API** (`gemini-helium`) and published as a GitHub Pages site.
+
+**Live GitHub Pages site:** https://eitri-edd.github.io/stacked-meetup/
+
+## Archive Contents
+
+- **Interactive Web Compendium:** [`index.html`](./index.html) (`styles.css`, `app.js`, `data/summaries.json`)
+- **Compiled Cross-Session Pointers:** [`summaries/compiled-pointers.md`](./summaries/compiled-pointers.md)
+- **Individual Session Summaries (`<date>.md`):**
+
+| Date | Track | Meetup Session | Summary File |
+| :--- | :--- | :--- | :--- |
+| 2026-11-05 | Cybersecurity | STACK Meetup [Cybersecurity] - Jul 2026 | [`summaries/2026-11-05.md`](./summaries/2026-11-05.md) |
+| 2026-11-02 | Cybersecurity | STACK Meetup [Cybersecurity] - Oct 2026 | [`summaries/2026-11-02.md`](./summaries/2026-11-02.md) |
+| 2026-10-02 | Data | STACK Meetup [Data]: From Data to Meaning – Building the Context Layer | [`summaries/2026-10-02.md`](./summaries/2026-10-02.md) |
+| 2026-09-15 | Engineering | STACK Meetup [Engineering]: Composing a Digital Service Using Platform Products | [`summaries/2026-09-15.md`](./summaries/2026-09-15.md) |
+| 2026-09-08 | AI | STACK Meetup [AI]: Practical Controls for Trusted LLMs and AI Systems | [`summaries/2026-09-08.md`](./summaries/2026-09-08.md) |
+| 2026-09-03 | Data | STACK Meetup [Data]: Data Standards that Scale - AI-enabled Data Engineering | [`summaries/2026-09-03.md`](./summaries/2026-09-03.md) |
+| 2026-08-18 | Engineering | STACK Meetup [Engineering]: Developer Productivity for the AI Native | [`summaries/2026-08-18.md`](./summaries/2026-08-18.md) |
+| 2026-08-04 | Data | STACK Meetup [Data]: Trusted Data for AI and Agentic Workflows | [`summaries/2026-08-04.md`](./summaries/2026-08-04.md) |
+| 2026-07-07 | AI | STACK Meetup [AI]: Delivering AI as a Capability | [`summaries/2026-07-07-ai.md`](./summaries/2026-07-07-ai.md) |
+| 2026-07-07 | Engineering | STACK Meetup [Engineering]: The Rebuilding of Singpass’ Infrastructure Platform | [`summaries/2026-07-07-engineering.md`](./summaries/2026-07-07-engineering.md) |
+
+> **Notes on naming & coverage:**
+> - Two meetups were uploaded on `2026-07-07` and are saved as `2026-07-07-ai.md` and `2026-07-07-engineering.md` to avoid filename collisions.
+> - *STACK Meetup [Cybersecurity] - Sep 2026* (`2026-11-04`, no YouTube captions) was skipped per request, and *STACK Meetup [AI]: Operational Bottlenecks in Production AI* (`2026-08-11`) can be added anytime by re-running `scripts/summarize_playlist.py` once API quota is available.
+
+## Regenerating Summaries
+
+```bash
+pip install -U google-genai yt-dlp
+export GEMINI_API_KEY2="<your-gemini-api-key>"
+python3 scripts/summarize_playlist.py
+```
+
+Pass `--cached-only` to regenerate Markdown and JSON outputs from already-cached Gemini responses without making new API calls.

@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      const saved = localStorage.getItem("color-scheme");
+      if (saved === "light" || saved === "dark") {
+        document.querySelector('meta[name="color-scheme"]').content = saved;
+      }
+    } catch {}
+  </script>
+  <title>STACK Meetups Compendium — 6-Month Video Summaries &amp; Key Pointers</title>
+  <meta name="description" content="Practitioner-grade summaries and compiled key pointers (challenges, solutions, lessons learnt, and takeaways) from GovTech Singapore's STACK Meetups playlist over the last 6 months, generated with the Gemini API.">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23b83724'/%3E%3Ctext x='16' y='23' text-anchor='middle' font-family='Georgia,serif' font-weight='700' font-size='20' fill='%23ffffff'%3ES%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <header class="top-bar" id="top-bar">
+    <div class="container top-bar-inner">
+      <a class="brand" href="./" aria-label="STACK Meetups Compendium Home">
+        <span class="brand-mark" aria-hidden="true">S</span>
+        <span class="brand-name">STACK Meetups <span class="brand-sub">Compendium</span></span>
+      </a>
+
+      <nav class="top-nav" aria-label="Primary navigation">
+        <a href="#sessions-view" class="nav-link" data-nav-view="sessions">Sessions</a>
+        <a href="#pointers-view" class="nav-link" data-nav-view="pointers">Pointers</a>
+        <a href="summaries/compiled-pointers.md" class="nav-link nav-secondary">Markdown Index</a>
+        <a href="https://youtube.com/playlist?list=PLEpmxnWUCorme1Fke_7I5rZYUJhnkclGE" target="_blank" rel="noopener noreferrer" class="nav-link nav-external">Playlist &#8599;</a>
+        <button type="button" id="theme-toggle" class="icon-button theme-toggle" aria-label="Toggle color theme">
+          <span class="theme-option theme-to-dark">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+            </svg>
+            <span class="sr-only">Switch to dark theme</span>
+          </span>
+          <span class="theme-option theme-to-light">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"/>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+            </svg>
+            <span class="sr-only">Switch to light theme</span>
+          </span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <section class="hero" aria-labelledby="hero-heading">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <p class="kicker">GovTech Singapore · STACK Community · Gemini API Digest</p>
+          <h1 id="hero-heading">Engineering, AI, Data &amp; Security Insights — Distilled</h1>
+          <p class="hero-lead">
+            Structured practitioner summaries and cross-session key pointers from the last 6 months of STACK Meetups. Every talk is broken down into its core <strong>Challenge to Solve</strong>, <strong>Solution</strong>, <strong>Lessons Learnt</strong>, and <strong>Key Pointers</strong>, backed by individual <code>&lt;date&gt;.md</code> archives.
+          </p>
+          <div class="hero-actions">
+            <a href="#workspace" class="btn btn-primary" id="explore-sessions-btn">Browse Session Archive</a>
+            <button type="button" class="btn btn-secondary" id="jump-pointers-btn">Explore Compiled Pointers</button>
+            <a href="summaries/compiled-pointers.md" class="btn btn-ghost">View compiled-pointers.md</a>
+          </div>
+        </div>
+
+        <aside class="hero-ledger" aria-label="Compendium statistics">
+          <div class="ledger-header">
+            <span class="mono-label">ARCHIVE LEDGER</span>
+            <span class="mono-label" id="window-label">Jul – Nov 2026</span>
+          </div>
+          <dl class="ledger-stats">
+            <div class="ledger-stat">
+              <dt>Sessions Summarized</dt>
+              <dd id="stat-videos">—</dd>
+            </div>
+            <div class="ledger-stat">
+              <dt>Speaker Sharings</dt>
+              <dd id="stat-sharings">—</dd>
+            </div>
+            <div class="ledger-stat">
+              <dt>Hours Distilled</dt>
+              <dd id="stat-hours">—</dd>
+            </div>
+            <div class="ledger-stat">
+              <dt>Gemini Model</dt>
+              <dd id="stat-model" class="mono-dd">—</dd>
+            </div>
+          </dl>
+          <div class="ledger-tracks" id="ledger-tracks" aria-label="Breakdown by track"></div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="workspace" id="workspace" aria-label="Meetup summaries explorer">
+      <div class="container">
+        <div class="controls-bar">
+          <div class="view-switcher" role="tablist" aria-label="View mode">
+            <button type="button" role="tab" id="tab-sessions" class="tab-btn is-active" aria-selected="true" aria-controls="sessions-view" data-view="sessions">
+              Session Archive
+            </button>
+            <button type="button" role="tab" id="tab-pointers" class="tab-btn" aria-selected="false" aria-controls="pointers-view" data-view="pointers">
+              Compiled Key Pointers
+            </button>
+          </div>
+
+          <div class="search-wrap">
+            <label for="search-input" class="sr-only">Search sessions, speakers, challenges, solutions, or lessons</label>
+            <svg class="search-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+            </svg>
+            <input type="search" id="search-input" class="search-input" placeholder="Search talks, speakers, tools, challenges, lessons…" autocomplete="off">
+          </div>
+        </div>
+
+        <div class="filter-row">
+          <div class="filter-group" id="track-filters" role="group" aria-label="Filter by meetup track">
+            <button type="button" class="filter-chip is-active" data-track="all" aria-pressed="true">All Tracks</button>
+            <button type="button" class="filter-chip" data-track="AI" aria-pressed="false">AI</button>
+            <button type="button" class="filter-chip" data-track="Data" aria-pressed="false">Data</button>
+            <button type="button" class="filter-chip" data-track="Engineering" aria-pressed="false">Engineering</button>
+            <button type="button" class="filter-chip" data-track="Cybersecurity" aria-pressed="false">Cybersecurity</button>
+          </div>
+
+          <p class="result-status" id="result-status" aria-live="polite">Loading meetup summaries…</p>
+        </div>
+
+        <!-- View 1: Session Archive -->
+        <div id="sessions-view" class="view-panel" role="tabpanel" aria-labelledby="tab-sessions">
+          <div id="sessions-grid" class="sessions-grid"></div>
+        </div>
+
+        <!-- View 2: Compiled Key Pointers -->
+        <div id="pointers-view" class="view-panel" role="tabpanel" aria-labelledby="tab-pointers" hidden>
+          <div class="pointers-toolbar">
+            <div class="filter-group" id="dimension-filters" role="group" aria-label="Focus on pointer dimension">
+              <button type="button" class="filter-chip is-active" data-dimension="all" aria-pressed="true">All 4 Dimensions</button>
+              <button type="button" class="filter-chip" data-dimension="challenge_to_solve" aria-pressed="false">Challenge to Solve</button>
+              <button type="button" class="filter-chip" data-dimension="solution" aria-pressed="false">Solution</button>
+              <button type="button" class="filter-chip" data-dimension="lessons_learnt" aria-pressed="false">Lessons Learnt</button>
+              <button type="button" class="filter-chip" data-dimension="key_pointers" aria-pressed="false">Key Pointers</button>
+            </div>
+            <button type="button" id="toggle-all-pointers" class="btn btn-ghost btn-sm" aria-expanded="false">
+              Expand all sharings
+            </button>
+          </div>
+          <div id="pointers-list" class="pointers-accordion"></div>
+        </div>
+
+        <div id="empty-state" class="empty-state" hidden>
+          <h2>No matching meetups or sharings</h2>
+          <p>Try clearing your search query or switching back to all tracks.</p>
+          <button type="button" id="reset-filters-btn" class="btn btn-secondary">Reset filters</button>
+        </div>
+
+        <noscript>
+          <div class="noscript-box">
+            <h2>JavaScript is disabled</h2>
+            <p>You can still read every summary directly in Markdown format:</p>
+            <p><a href="summaries/compiled-pointers.md">Open Compiled Key Pointers (Markdown)</a></p>
+          </div>
+        </noscript>
+      </div>
+    </section>
+
+    <section class="archive-note" id="archive-note" hidden aria-label="Coverage note">
+      <div class="container">
+        <div class="note-card" id="note-card-content"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <p class="footer-title">STACK Meetups Compendium</p>
+        <p class="footer-meta">
+          Source playlist by <a href="https://youtube.com/playlist?list=PLEpmxnWUCorme1Fke_7I5rZYUJhnkclGE" target="_blank" rel="noopener noreferrer">Government Technology Agency of Singapore (GovTech)</a>.
+          Summaries generated with the Gemini Interactions API and archived as individual <code>&lt;date&gt;.md</code> files.
+        </p>
+      </div>
+      <div class="footer-links">
+        <a href="summaries/compiled-pointers.md">compiled-pointers.md</a>
+        <a href="data/summaries.json">summaries.json</a>
+        <a href="https://github.com/eitri-edd/stacked-meetup" target="_blank" rel="noopener noreferrer">GitHub Repo &#8599;</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Native Modal Dialog for Full Session Summary -->
+  <dialog id="session-dialog" class="session-dialog" closedby="any" aria-labelledby="dialog-title">
+    <div class="dialog-shell">
+      <header class="dialog-header">
+        <div class="dialog-meta-row" id="dialog-meta"></div>
+        <div class="dialog-actions">
+          <button type="button" id="copy-md-btn" class="btn btn-ghost btn-sm">Copy Markdown</button>
+          <a id="dialog-md-link" href="#" class="btn btn-ghost btn-sm">View .md</a>
+          <a id="dialog-yt-link" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">Watch &#8599;</a>
+          <form method="dialog">
+            <button type="submit" class="icon-button dialog-close" aria-label="Close session summary" autofocus>
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M18 6 6 18M6 6l12 12"/>
+              </svg>
+            </button>
+          </form>
+        </div>
+      </header>
+
+      <div class="dialog-body" id="dialog-body">
+        <h1 id="dialog-title" class="dialog-title"></h1>
+        <div id="dialog-content"></div>
+      </div>
+    </div>
+  </dialog>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
