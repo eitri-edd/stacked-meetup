@@ -1,0 +1,68 @@
+name: Publish STACK Pages
+
+# Only the default branch performs a deployment. A successful dev-only signal
+# triggers this workflow from the default branch, preserving environment rules.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  workflow_run:
+    workflows: ["STACK dev preview changed"]
+    types: [completed]
+    branches: [dev]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: stack-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name != 'workflow_run' ||
+        (github.event.workflow_run.conclusion == 'success' &&
+         github.event.workflow_run.event == 'push' &&
+         github.event.workflow_run.head_branch == 'dev' &&
+         github.event.workflow_run.head_repository.full_name == github.repository))
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: read
+    steps:
+      - name: Checkout production content
+        uses: actions/checkout@v6
+        with:
+          ref: refs/heads/main
+          path: source-main
+          persist-credentials: false
+      - name: Checkout preview content
+        uses: actions/checkout@v6
+        with:
+          ref: refs/heads/dev
+          path: source-dev
+          persist-credentials: false
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+      - name: Assemble and validate both versions
+        run: python3 source-main/.github/scripts/build-pages.py source-main source-dev _site
+      - name: Upload combined Pages artifact
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy production and preview together
+        id: deployment
+        uses: actions/deploy-pages@v4

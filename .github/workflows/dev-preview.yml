@@ -1,0 +1,15 @@
+name: STACK dev preview changed
+
+# Signal only. No write permissions, credentials, artifact or dev code execution.
+on:
+  push:
+    branches: [dev]
+
+permissions: {}
+
+jobs:
+  signal:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Signal default-branch Pages workflow
+        run: echo "The dev branch has changed; refresh the combined Pages artifact."
