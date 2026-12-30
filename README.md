@@ -4,9 +4,33 @@ Practitioner-grade summaries and compiled key pointers (**Challenge to Solve**, 
 
 **Live GitHub Pages site:** https://eitri-edd.github.io/stacked-meetup/
 
+## Insights Workbench
+
+The web interface uses the STACK Intelligence workbench theme: a forest-green workspace navigation, compact archive metrics, recurring topic discovery, and an evidence inspector.
+
+- **Insights explorer:** filter individual sharings by track, keyword-matched topic, speaker, reporting dimension, and text search. Topic cards count matching sharings across the archive; a sharing can match more than one topic. Topic rules are transparent, heuristic keyword patterns in `app.js`, not new AI-generated conclusions.
+- **Session archive:** browse original recordings, executive summaries, overall takeaways and speaker chapters. Every individual sharing exposes its original four reporting dimensions and source Markdown.
+- **Evidence inspector:** watch the original YouTube recording at the sharing timestamp using the privacy-enhanced player (loaded only when requested). Select chapters to read their report; an already-playing recording seeks to the newly selected chapter. The external timestamped YouTube link is always available if embedding is blocked.
+- **Compare insights:** select up to three sharings and compare their original Challenge to Solve, Solution, Lessons Learnt and Key Pointers side by side. This preserves source attribution rather than inventing a cross-session synthesis.
+- **Direct links:** existing `#session=2026-08-18` URLs remain supported. A sharing can be linked with `#session=2026-08-18&sharing=1` (zero-based sharing index); both same-date July sessions retain their distinct filenames.
+- Responsive layout, keyboard-accessible controls and light/dark mode. The site remains static, with no additional runtime dependency or changes to the summary generation pipeline.
+
+### Run locally and check
+
+From the repository root:
+
+```sh
+python3 -m http.server 8000
+# Open http://localhost:8000
+node --check app.js
+node --test tests/workbench.test.cjs
+```
+
+The dependency-free Node tests check archive coverage, topic rules, filters, pagination, deep links, generated timestamped video markup, comparisons and HTML escaping. They do not replace interactive browser/layout or live YouTube playback testing.
+
 ## Archive Contents
 
-- **Interactive Web Compendium:** [`index.html`](./index.html) (`styles.css`, `app.js`, `data/summaries.json`)
+- **Interactive Insights Workbench:** [`index.html`](./index.html) (`styles.css`, `app.js`, `data/summaries.json`)
 - **Compiled Cross-Session Pointers:** [`summaries/compiled-pointers.md`](./summaries/compiled-pointers.md)
 - **Individual Session Summaries (`<date>.md`):**
 
