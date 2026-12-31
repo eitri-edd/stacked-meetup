@@ -219,14 +219,17 @@ def summarize_video(
                     },
                     background=True,
                 )
+                poll_start = time.time()
                 while interaction.status in ("in_progress", "queued"):
+                    if time.time() - poll_start > 180:
+                        raise TimeoutError(f"Interaction {interaction.id} stuck in status={interaction.status} after 180s")
                     time.sleep(4)
                     interaction = client.interactions.get(interaction.id)
                 if interaction.status != "completed":
                     raise RuntimeError(f"Interaction {interaction.id} ended with status={interaction.status}: {getattr(interaction, 'errors', None)}")
                 return VideoSummary.model_validate_json(interaction.output_text)
             except Exception as exc:
-                if attempt == 2:
+                if "RESOURCE_EXHAUSTED" in str(exc) or attempt == 2:
                     raise
                 print(f"  [retry {attempt+1}] {vid}: {exc}", flush=True)
                 time.sleep(5 * (attempt + 1))
@@ -344,11 +347,11 @@ def render_markdown(video: dict, summary: VideoSummary, filename: str) -> str:
     return "\n".join(lines)
 
 
-def render_compiled_pointers(records: list[dict]) -> str:
+def render_compiled_pointers(records: list[dict], window_label: str = "Jan 2026 – Nov 2026") -> str:
     lines = [
-        "# STACK Meetups — Compiled Key Pointers (Last 6 Months)",
+        f"# STACK Meetups — Compiled Key Pointers ({window_label})",
         "",
-        f"A cross-session compendium of **{sum(len(r['sharings']) for r in records)} sharings** across **{len(records)} STACK Meetup sessions** (Jul 2026 – Nov 2026), summarized with the Gemini API (`{MODEL}`).",
+        f"A cross-session compendium of **{sum(len(r['sharings']) for r in records)} sharings** across **{len(records)} STACK Meetup sessions** ({window_label}), summarized with the Gemini API (`{MODEL}`).",
         "",
         "## Sessions Index",
         "",
@@ -385,11 +388,52 @@ def render_compiled_pointers(records: list[dict]) -> str:
     return "\n".join(lines)
 
 
+def slugify_title_tail(title: str) -> str:
+    tail = re.sub(r"^STACK Meetup\s*(?:\[[^\]]+\])?\s*[:–-]?\s*", "", title, flags=re.IGNORECASE)
+    return re.sub(r"[^a-z0-9]+", "-", tail.lower()).strip("-")[:40]
+
+
+def assign_filenames(videos: list[dict], existing_by_id: dict[str, dict]) -> dict[str, str]:
+    """Assign unique <date>.md filenames, preserving existing filenames and disambiguating collisions."""
+    date_counts = Counter(v["upload_date"] for v in videos)
+    date_track_counts = Counter((v["upload_date"], infer_track(v["title"]).lower()) for v in videos)
+    filenames: dict[str, str] = {}
+    used: set[str] = set()
+
+    for v in videos:
+        vid = v["id"]
+        if vid in existing_by_id and existing_by_id[vid].get("filename"):
+            fname = existing_by_id[vid]["filename"]
+            filenames[vid] = fname
+            used.add(fname)
+
+    for v in videos:
+        vid = v["id"]
+        if vid in filenames:
+            continue
+        ud = v["upload_date"]
+        date_str = f"{ud[:4]}-{ud[4:6]}-{ud[6:]}"
+        track_lower = infer_track(v["title"]).lower()
+        track_slug = re.sub(r"[^a-z0-9]+", "-", track_lower).strip("-")
+        if date_counts[ud] == 1:
+            candidate = f"{date_str}.md"
+        elif date_track_counts[(ud, track_lower)] == 1:
+            candidate = f"{date_str}-{track_slug}.md"
+        else:
+            tail_slug = slugify_title_tail(v["title"]) or vid.lower()
+            candidate = f"{date_str}-{track_slug}-{tail_slug}.md"
+        if candidate in used:
+            candidate = f"{date_str}-{track_slug}-{vid.lower()}.md"
+        filenames[vid] = candidate
+        used.add(candidate)
+    return filenames
+
+
 def main() -> None:
     cached_only = "--cached-only" in sys.argv
-    api_key = os.environ.get("GEMINI_API_KEY2") or os.environ.get("GEMINI_API_KEY")
-    if not api_key and not cached_only:
-        print("Error: GEMINI_API_KEY2 is not set.", file=sys.stderr)
+    api_keys = [k for k in (os.environ.get("GEMINI_API_KEY2"), os.environ.get("GEMINI_API_KEY")) if k]
+    if not api_keys and not cached_only:
+        print("Error: GEMINI_API_KEY2 or GEMINI_API_KEY is not set.", file=sys.stderr)
         sys.exit(1)
 
     meta_path = DEFAULT_SCRATCH / "playlist_meta.json"
@@ -401,17 +445,28 @@ def main() -> None:
     cache_dir = DEFAULT_SCRATCH / "gemini_cache"
     cache_dir.mkdir(parents=True, exist_ok=True)
 
+    existing_json_path = DATA_DIR / "summaries.json"
+    existing_by_id: dict[str, dict] = {}
+    if existing_json_path.exists():
+        existing_payload = json.loads(existing_json_path.read_text(encoding="utf-8"))
+        for rec in existing_payload.get("videos", []):
+            existing_by_id[rec["id"]] = rec
+
     all_meta = json.loads(meta_path.read_text(encoding="utf-8"))
-    cutoff = "20260630"
+    cutoff = os.environ.get("STACK_CUTOFF_DATE", "20260101")
+    window_label = os.environ.get("STACK_WINDOW_LABEL", "Jan 2026 – Nov 2026")
     in_window = [v for v in all_meta if (v.get("upload_date") or "") >= cutoff]
     videos = []
     skipped = []
     for v in in_window:
         vid = v["id"]
         ud = v["upload_date"]
+        has_existing = vid in existing_by_id
         has_sub = bool(sorted(subs_dir.glob(f"{vid}.en-orig.vtt")) or sorted(subs_dir.glob(f"{vid}.*.vtt")))
         has_cache = (cache_dir / f"{vid}.json").exists()
-        if not has_sub:
+        if has_existing:
+            videos.append(v)
+        elif not has_sub:
             skipped.append({
                 "id": vid,
                 "date": f"{ud[:4]}-{ud[4:6]}-{ud[6:]}",
@@ -431,37 +486,41 @@ def main() -> None:
             videos.append(v)
     print(f"Processing {len(videos)} videos in window (>= {cutoff}); skipped/pending {len(skipped)}.")
 
-    # Determine unique <date>.md filenames (disambiguate same-date collisions with track slug)
-    date_counts = Counter(v["upload_date"] for v in videos)
-    filenames: dict[str, str] = {}
-    for v in videos:
-        ud = v["upload_date"]
-        date_str = f"{ud[:4]}-{ud[4:6]}-{ud[6:]}"
-        if date_counts[ud] > 1:
-            track_slug = re.sub(r"[^a-z0-9]+", "-", infer_track(v["title"]).lower()).strip("-")
-            filenames[v["id"]] = f"{date_str}-{track_slug}.md"
-        else:
-            filenames[v["id"]] = f"{date_str}.md"
+    filenames = assign_filenames(videos, existing_by_id)
 
     SUMMARIES_DIR.mkdir(parents=True, exist_ok=True)
     DATA_DIR.mkdir(parents=True, exist_ok=True)
 
-    client = None if cached_only else genai.Client(api_key=api_key, http_options={"timeout": 180_000})
+    clients = [] if cached_only else [genai.Client(api_key=k, http_options={"timeout": 180_000}) for k in api_keys]
 
-    def process_one(v: dict) -> tuple[dict, VideoSummary]:
+    def process_one(v: dict) -> tuple[dict, Optional[VideoSummary]]:
         vid = v["id"]
+        if vid in existing_by_id:
+            print(f"  [existing] {vid} ({filenames[vid]})", flush=True)
+            return v, None
         cache_file = cache_dir / f"{vid}.json"
         if cache_file.exists():
-            print(f"  [cached] {vid} ({filenames[vid]})", flush=True)
+            print(f"  [cached]   {vid} ({filenames[vid]})", flush=True)
             return v, VideoSummary.model_validate_json(cache_file.read_text(encoding="utf-8"))
         t0 = time.time()
-        print(f"  [start]  {vid} -> {filenames[vid]} | {v['title']}", flush=True)
-        summary = summarize_video(client, v, subs_dir)
-        cache_file.write_text(summary.model_dump_json(indent=2), encoding="utf-8")
-        print(f"  [done]   {vid} in {time.time()-t0:.1f}s ({len(summary.sharings)} sharings)", flush=True)
-        return v, summary
+        print(f"  [start]    {vid} -> {filenames[vid]} | {v['title']}", flush=True)
+        last_exc: Optional[Exception] = None
+        for c_idx, client in enumerate(clients):
+            try:
+                summary = summarize_video(client, v, subs_dir)
+                # Ensure track matches bracketed title when explicitly stated
+                inferred = infer_track(v["title"])
+                if inferred in {"AI", "Data", "Engineering", "Cybersecurity", "Platforms"}:
+                    summary.track = inferred
+                cache_file.write_text(summary.model_dump_json(indent=2), encoding="utf-8")
+                print(f"  [done]     {vid} in {time.time()-t0:.1f}s ({len(summary.sharings)} sharings)", flush=True)
+                return v, summary
+            except Exception as exc:
+                last_exc = exc
+                print(f"  [key {c_idx+1} failed] {vid}: {exc}", flush=True)
+        raise last_exc  # type: ignore[misc]
 
-    results: list[tuple[dict, VideoSummary]] = []
+    results: list[tuple[dict, Optional[VideoSummary]]] = []
     with concurrent.futures.ThreadPoolExecutor(max_workers=4) as ex:
         futs = [ex.submit(process_one, v) for v in videos]
         for fut in futs:
@@ -472,7 +531,11 @@ def main() -> None:
 
     records: list[dict] = []
     for v, summary in results:
-        fname = filenames[v["id"]]
+        vid = v["id"]
+        if summary is None:
+            records.append(existing_by_id[vid])
+            continue
+        fname = filenames[vid]
         md_text = render_markdown(v, summary, fname)
         (SUMMARIES_DIR / fname).write_text(md_text, encoding="utf-8")
 
@@ -480,7 +543,7 @@ def main() -> None:
         date_str = f"{ud[:4]}-{ud[4:6]}-{ud[6:]}"
         clean_title = v["title"].replace("\u200b", "").strip()
         records.append({
-            "id": v["id"],
+            "id": vid,
             "date": date_str,
             "filename": fname,
             "markdown_path": f"summaries/{fname}",
@@ -489,7 +552,7 @@ def main() -> None:
             "duration": v["duration_string"],
             "duration_seconds": v["duration"],
             "url": v["url"],
-            "thumbnail": f"https://i.ytimg.com/vi/{v['id']}/hqdefault.jpg",
+            "thumbnail": f"https://i.ytimg.com/vi/{vid}/hqdefault.jpg",
             "view_count": v.get("view_count"),
             "executive_summary": summary.executive_summary,
             "key_themes": summary.key_themes,
@@ -497,21 +560,21 @@ def main() -> None:
             "sharings": [s.model_dump() for s in summary.sharings],
         })
 
-    compiled_md = render_compiled_pointers(records)
+    compiled_md = render_compiled_pointers(records, window_label=window_label)
     (SUMMARIES_DIR / "compiled-pointers.md").write_text(compiled_md, encoding="utf-8")
 
     payload = {
         "generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "model": MODEL,
         "playlist_url": PLAYLIST_URL,
-        "window_label": "Last 6 Months (Jul 2026 – Nov 2026)",
+        "window_label": window_label,
         "total_videos": len(records),
         "total_sharings": sum(len(r["sharings"]) for r in records),
         "skipped_videos": skipped,
         "videos": records,
     }
     (DATA_DIR / "summaries.json").write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
-    print(f"\nAll done! Wrote {len(records)} markdown files + compiled-pointers.md + data/summaries.json.")
+    print(f"\nAll done! Wrote {len(records)} records + compiled-pointers.md + data/summaries.json.")
 
 
 if __name__ == "__main__":

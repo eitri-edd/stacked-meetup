@@ -1,7 +1,7 @@
 /* STACK Glass — session archive and evidence reader.
    The source JSON and Markdown reports remain unchanged. */
 const $ = id => document.getElementById(id);
-const TRACKS = ['AI', 'Data', 'Engineering', 'Cybersecurity'];
+const TRACKS = ['AI', 'Data', 'Engineering', 'Cybersecurity', 'Platforms'];
 const DIMENSIONS = [
   {key:'challenge_to_solve', label:'Challenge to Solve', cls:'dim-challenge'},
   {key:'solution', label:'Solution', cls:'dim-solution'},

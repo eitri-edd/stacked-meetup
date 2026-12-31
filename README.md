@@ -1,19 +1,19 @@
-# STACK Meetups Compendium (Last 6 Months)
+# STACK Meetups Compendium (Jan 2026 – Nov 2026)
 
-Practitioner-grade summaries and compiled key pointers (**Challenge to Solve**, **Solution**, **Lessons Learnt**, and **Key Pointers**) for the last 6 months of GovTech Singapore's [STACK Meetups playlist](https://youtube.com/playlist?list=PLEpmxnWUCorme1Fke_7I5rZYUJhnkclGE), generated using the **Gemini Interactions API** (`gemini-helium`) and published as a GitHub Pages site.
+Practitioner-grade summaries and compiled key pointers (**Challenge to Solve**, **Solution**, **Lessons Learnt**, and **Key Pointers**) for GovTech Singapore's [STACK Meetups playlist](https://youtube.com/playlist?list=PLEpmxnWUCorme1Fke_7I5rZYUJhnkclGE) (Jan 2026 – Nov 2026, covering 6 months prior to July 2026 through November 2026), generated using the **Gemini Interactions API** (`gemini-helium`) and published as a GitHub Pages site.
 
 **Live GitHub Pages site:** https://eitri-edd.github.io/stacked-meetup/
 
-## STACK Glass — development theme
+## STACK Glass — compendium theme
 
-The development preview retains the production compendium’s editorial layout: a top navigation bar, atmospheric glass hero and archive overview, responsive video-card grid, compiled key pointers, and a full-screen report reader. The frosted dark-blue theme has an independent light mode. The preview is published at [`/dev/`](https://eitri-edd.github.io/stacked-meetup/dev/); the original production theme remains at the root.
+The compendium pairs an editorial layout with an atmospheric frosted dark-blue glass theme (and an independent light mode): a top navigation bar, glass hero and archive overview, responsive video-card grid, compiled key pointers, and a full-screen report reader.
 
 - **Compiled key pointers:** filter individual sharings by track, keyword-matched topic, speaker, reporting dimension, and text search. Topic cards count matching sharings across the archive; a sharing can match more than one topic. Topic rules are transparent, heuristic keyword patterns in `app.js`, not new AI-generated conclusions.
 - **Session archive:** browse original recordings, executive summaries, overall takeaways and speaker chapters. Every individual sharing exposes its original four reporting dimensions and source Markdown.
 - **Full-screen report reader:** watch the original YouTube recording at the sharing timestamp using the privacy-enhanced player (loaded only when requested). The video and chapter list sit alongside the complete report on desktop and above it on mobile. Select chapters to read their report; an already-playing recording seeks to the newly selected chapter. The external timestamped YouTube link is always available if embedding is blocked.
 - **Compare insights:** select up to three sharings and compare their original Challenge to Solve, Solution, Lessons Learnt and Key Pointers side by side. This preserves source attribution rather than inventing a cross-session synthesis.
-- **Direct links:** existing `#session=2026-08-18` URLs remain supported. A sharing can be linked with `#session=2026-08-18&sharing=1` (zero-based sharing index); both same-date July sessions retain their distinct filenames.
-- Responsive layout, keyboard-accessible controls and light/dark mode. The site remains static, with no additional runtime dependency or changes to the summary generation pipeline.
+- **Direct links:** existing `#session=2026-08-18` URLs remain supported. A sharing can be linked with `#session=2026-08-18&sharing=1` (zero-based sharing index); same-date sessions retain distinct filenames.
+- Responsive layout, keyboard-accessible controls and light/dark mode. The site remains static, with no additional runtime dependency.
 
 ### Run locally and check
 
@@ -43,13 +43,26 @@ The dependency-free Node tests check archive coverage, topic rules, filters, pag
 | 2026-09-08 | AI | STACK Meetup [AI]: Practical Controls for Trusted LLMs and AI Systems | [`summaries/2026-09-08.md`](./summaries/2026-09-08.md) |
 | 2026-09-03 | Data | STACK Meetup [Data]: Data Standards that Scale - AI-enabled Data Engineering | [`summaries/2026-09-03.md`](./summaries/2026-09-03.md) |
 | 2026-08-18 | Engineering | STACK Meetup [Engineering]: Developer Productivity for the AI Native | [`summaries/2026-08-18.md`](./summaries/2026-08-18.md) |
+| 2026-08-11 | AI | STACK Meetup [AI]: Operational Bottlenecks in Production AI | [`summaries/2026-08-11.md`](./summaries/2026-08-11.md) |
 | 2026-08-04 | Data | STACK Meetup [Data]: Trusted Data for AI and Agentic Workflows | [`summaries/2026-08-04.md`](./summaries/2026-08-04.md) |
-| 2026-07-07 | AI | STACK Meetup [AI]: Delivering AI as a Capability | [`summaries/2026-07-07-ai.md`](./summaries/2026-07-07-ai.md) |
 | 2026-07-07 | Engineering | STACK Meetup [Engineering]: The Rebuilding of Singpass’ Infrastructure Platform | [`summaries/2026-07-07-engineering.md`](./summaries/2026-07-07-engineering.md) |
+| 2026-07-07 | AI | STACK Meetup [AI]: Delivering AI as a Capability | [`summaries/2026-07-07-ai.md`](./summaries/2026-07-07-ai.md) |
+| 2026-06-04 | Cybersecurity | STACK Meetup [Cybersecurity] - May 2026 | [`summaries/2026-06-04-cybersecurity-may-2026.md`](./summaries/2026-06-04-cybersecurity-may-2026.md) |
+| 2026-06-04 | Cybersecurity | STACK Meetup [Cybersecurity] - Mar 2026 | [`summaries/2026-06-04-cybersecurity-mar-2026.md`](./summaries/2026-06-04-cybersecurity-mar-2026.md) |
+| 2026-06-03 | Cybersecurity | STACK Meetup [Cybersecurity] - Sept 2025 | [`summaries/2026-06-03-cybersecurity-sept-2025.md`](./summaries/2026-06-03-cybersecurity-sept-2025.md) |
+| 2026-06-03 | Cybersecurity | STACK Meetup [Cybersecurity] - Oct 2025 | [`summaries/2026-06-03-cybersecurity-oct-2025.md`](./summaries/2026-06-03-cybersecurity-oct-2025.md) |
+| 2026-06-03 | Cybersecurity | STACK Meetup [Cybersecurity] - Jan 2026 | [`summaries/2026-06-03-cybersecurity-jan-2026.md`](./summaries/2026-06-03-cybersecurity-jan-2026.md) |
+| 2026-05-22 | Engineering | STACK Meetup [Engineering]: Balancing Stability and Agility in a Multi-Product Ecosystem | [`summaries/2026-05-22.md`](./summaries/2026-05-22.md) |
+| 2026-05-13 | AI | STACK Meetup [AI]: Scaling Production AI Agents from Prototype to Enterprise | [`summaries/2026-05-13.md`](./summaries/2026-05-13.md) |
+| 2026-05-06 | Data | STACK Meetup [Data]: Engineering Data Quality You Can Trust | [`summaries/2026-05-06.md`](./summaries/2026-05-06.md) |
+| 2026-04-09 | AI | STACK Meetup [AI]: Why Data Reality Shapes AI Development and Outcomes | [`summaries/2026-04-09.md`](./summaries/2026-04-09.md) |
+| 2026-04-01 | Data | STACK Meetup [Data]: Data Standards that Scale – Building Reliable Data Pipelines | [`summaries/2026-04-01.md`](./summaries/2026-04-01.md) |
+| 2026-03-25 | Platforms | STACK Meetup [Platforms]: Explore the Evolving Landscape of Workflow Executions | [`summaries/2026-03-25.md`](./summaries/2026-03-25.md) |
+| 2026-03-12 | AI | STACK Meetup [AI]: From AI Ambition to Action | [`summaries/2026-03-12.md`](./summaries/2026-03-12.md) |
 
 > **Notes on naming & coverage:**
-> - Two meetups were uploaded on `2026-07-07` and are saved as `2026-07-07-ai.md` and `2026-07-07-engineering.md` to avoid filename collisions.
-> - *STACK Meetup [Cybersecurity] - Sep 2026* (`2026-11-04`, no YouTube captions) was skipped per request, and *STACK Meetup [AI]: Operational Bottlenecks in Production AI* (`2026-08-11`) can be added anytime by re-running `scripts/summarize_playlist.py` once API quota is available.
+> - Multiple meetups uploaded on the same date (`2026-07-07`, `2026-06-04`, and `2026-06-03`) are disambiguated with track and edition slugs (e.g., `2026-07-07-ai.md`, `2026-06-04-cybersecurity-may-2026.md`) to avoid filename collisions.
+> - *STACK Meetup [Cybersecurity] - Sep 2026* (`2026-11-04`, no YouTube captions) was skipped per request.
 
 ## Regenerating Summaries
 

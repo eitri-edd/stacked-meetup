@@ -31,9 +31,9 @@ globalThis.api={state,TOPICS,DIMENSIONS,setView,closeReader,filteredRows,filtere
 
 test('archive coverage; all original sharings and dimensions remain available',()=>{
   const {api}=harness();
-  assert.equal(api.state.data.videos.length,10);
-  assert.equal(api.state.rows.length,49);
-  assert.equal(new Set(api.state.rows.map(r=>r.key)).size,49);
+  assert.equal(api.state.data.videos.length,23);
+  assert.equal(api.state.rows.length,115);
+  assert.equal(new Set(api.state.rows.map(r=>r.key)).size,115);
   for(const r of api.state.rows) {
     assert.ok(r.sharing.title&&r.sharing.speaker&&r.sharing.timestamp);
     for(const d of api.DIMENSIONS)assert.ok(Array.isArray(r.sharing[d.key]),d.key);
@@ -68,9 +68,12 @@ test('track, speaker, topic, dimension and query compose; no-results and reset',
   s.query='___impossible___';api.renderResults();
   assert.equal(api.filteredRows().length,0);
   assert.match(elements.get('results').innerHTML,/No matching results/);
+  Object.assign(s,{track:'Platforms',topic:'all',speaker:'all',dimension:'all',query:''});
+  assert.equal(api.filteredSessions().length,1);
+  assert.equal(api.filteredSessions()[0].id,'l4-Q2D8HXDU');
   Object.assign(s,{track:'all',topic:'all',speaker:'all',dimension:'all',query:''});
-  assert.equal(api.filteredSessions().length,10);
-  api.renderResults();assert.match(elements.get('result-status').textContent,/49 of 49/);
+  assert.equal(api.filteredSessions().length,23);
+  api.renderResults();assert.match(elements.get('result-status').textContent,/115 of 115/);
   assert.equal((elements.get('results').innerHTML.match(/class="evidence-card/g)||[]).length,8);
   s.limit=16;api.renderResults();
   assert.equal((elements.get('results').innerHTML.match(/class="evidence-card/g)||[]).length,16);
@@ -78,9 +81,11 @@ test('track, speaker, topic, dimension and query compose; no-results and reset',
 test('archive metrics and session-level search are based on the source data',()=>{
   const {api,elements}=harness();
   api.renderMetrics();
-  assert.equal(elements.get('stat-videos').textContent,10);
-  assert.equal(elements.get('stat-sharings').textContent,49);
-  assert.equal(elements.get('stat-hours').textContent,'15.0h');
+  assert.equal(elements.get('stat-videos').textContent,23);
+  assert.equal(elements.get('stat-sharings').textContent,115);
+  assert.equal(elements.get('stat-hours').textContent,'32.7h');
+  assert.match(elements.get('track-distribution').innerHTML,/Platforms/);
+  assert.match(elements.get('track-filters').innerHTML,/data-track="Platforms"/);
   api.state.view='sessions';api.state.query='Singpass';
   assert.ok(api.filteredSessions().some(v=>v.id==='QvkF1fyToP4'));
   api.renderResults();assert.match(elements.get('results').innerHTML,/Read session report/);
@@ -90,6 +95,11 @@ test('deep links distinguish same-day meetups and select exact sharing',()=>{
   const v=api.findVideo('2026-07-07-ai');
   assert.equal(v.track,'AI');
   assert.equal(api.findVideo('2026-07-07-engineering').track,'Engineering');
+  assert.equal(api.findVideo('2026-06-04-cybersecurity-may-2026').id,'9kzd5kj3YX4');
+  assert.equal(api.findVideo('2026-06-04-cybersecurity-mar-2026').id,'PHxz1aHlEII');
+  assert.equal(api.findVideo('2026-06-03-cybersecurity-jan-2026').id,'OBzn7WJS_8w');
+  assert.equal(api.findVideo('2026-06-03-cybersecurity-oct-2025').id,'jCqI1rNXBgg');
+  assert.equal(api.findVideo('2026-06-03-cybersecurity-sept-2025').id,'3zzY6eFBSa0');
   const r=api.findRow('MCyyEAsASFM:1');
   location.hash=api.hashFor(r.video,r);
   api.handleHash();
@@ -141,8 +151,10 @@ test('editorial archive defaults to all sessions and preserves both reader paths
   api.handleHash();
   assert.equal(api.state.view,'sessions');
   assert.equal(api.state.limit,12);
-  assert.match(elements.get('result-status').textContent,/10 of 10 sessions/);
-  assert.equal((elements.get('results').innerHTML.match(/class="evidence-card session-card"/g)||[]).length,10);
+  assert.match(elements.get('result-status').textContent,/23 of 23 sessions/);
+  assert.equal((elements.get('results').innerHTML.match(/class="evidence-card session-card"/g)||[]).length,12);
+  assert.equal(elements.get('show-more').hidden,false);
+  assert.match(elements.get('show-more').textContent,/11 remaining/);
   assert.match(elements.get('results').innerHTML,/Cybersecurity meetup/);
   api.selectEvidence('session','MCyyEAsASFM',{focus:true});
   assert.equal(elements.get('reader-dialog').open,true);
