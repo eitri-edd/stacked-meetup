@@ -1,224 +1,107 @@
-<!DOCTYPE html>
-<html lang="en">
+<!doctype html>
+<html lang="en" data-theme="dark">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="color-scheme" content="light dark">
-  <script>
-    try {
-      const saved = localStorage.getItem("color-scheme");
-      if (saved === "light" || saved === "dark") {
-        document.querySelector('meta[name="color-scheme"]').content = saved;
-      }
-    } catch {}
-  </script>
-  <title>STACK Meetups Compendium — 6-Month Video Summaries &amp; Key Pointers</title>
-  <meta name="description" content="Practitioner summaries and compiled key pointers (challenges, solutions, lessons learnt, and takeaways) from GovTech Singapore's STACK Meetups playlist over the last 6 months.">
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23b83724'/%3E%3Ctext x='16' y='23' text-anchor='middle' font-family='Georgia,serif' font-weight='700' font-size='20' fill='%23ffffff'%3ES%3C/text%3E%3C/svg%3E">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Watch GovTech Singapore STACK Meetup recordings and explore practitioner summaries, key insights and technical lessons.">
+  <title>STACK Meetups — Glass Compendium</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='11' fill='%23182538'/%3E%3Cpath d='m20 7 13 7-13 7-13-7 13-7Z' fill='%239edce6'/%3E%3Cpath d='m7 21 13 7 13-7M7 27l13 7 13-7' stroke='%2399b5fa' stroke-width='2.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+  <script>try {const t=localStorage.getItem('stack-glass-theme'); if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;}catch{}</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to content</a>
-
-  <header class="top-bar" id="top-bar">
-    <div class="container top-bar-inner">
-      <a class="brand" href="./" aria-label="STACK Meetups Compendium Home">
-        <span class="brand-mark" aria-hidden="true">S</span>
-        <span class="brand-name">STACK Meetups <span class="brand-sub">Compendium</span></span>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="./" aria-label="STACK Meetups home">
+        <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 36 36" fill="none"><path d="m18 5 13 7-13 7-13-7 13-7Z" fill="currentColor"/><path d="m5 19 13 7 13-7M5 25l13 7 13-7" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        <span>STACK <span class="brand-name">Meetups</span><small>Compendium</small></span>
       </a>
-
-      <nav class="top-nav" aria-label="Primary navigation">
-        <a href="#sessions-view" class="nav-link" data-nav-view="sessions">Sessions</a>
-        <a href="#pointers-view" class="nav-link" data-nav-view="pointers">Pointers</a>
-        <a href="summaries/compiled-pointers.md" class="nav-link nav-secondary">Markdown Index</a>
-        <a href="https://youtube.com/playlist?list=PLEpmxnWUCorme1Fke_7I5rZYUJhnkclGE" target="_blank" rel="noopener noreferrer" class="nav-link nav-external">Playlist &#8599;</a>
-        <button type="button" id="theme-toggle" class="icon-button theme-toggle" aria-label="Toggle color theme">
-          <span class="theme-option theme-to-dark">
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
-            </svg>
-            <span class="sr-only">Switch to dark theme</span>
-          </span>
-          <span class="theme-option theme-to-light">
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <circle cx="12" cy="12" r="4"/>
-              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
-            </svg>
-            <span class="sr-only">Switch to light theme</span>
-          </span>
-        </button>
+      <nav class="top-nav view-nav" aria-label="Primary navigation">
+        <button type="button" data-view="sessions" data-scroll-results aria-pressed="true">Sessions</button>
+        <button type="button" data-view="explore" data-scroll-results aria-pressed="false">Key pointers</button>
+        <a href="summaries/compiled-pointers.md">Markdown index</a>
+        <a href="https://youtube.com/playlist?list=PLEpmxnWUCorme1Fke_7I5rZYUJhnkclGE" target="_blank" rel="noopener noreferrer">Playlist <span aria-hidden="true">↗</span></a>
       </nav>
+      <div class="top-actions">
+        <button id="theme-toggle" class="theme-button" type="button" aria-label="Switch to light mode"><span aria-hidden="true">◐</span><span id="theme-label">Light mode</span></button>
+      </div>
     </div>
   </header>
-
-  <main id="main-content">
-    <section class="hero" aria-labelledby="hero-heading">
-      <div class="container hero-grid">
-        <div class="hero-copy">
-          <p class="kicker">GovTech Singapore · STACK Community</p>
-          <h1 id="hero-heading">Engineering, AI, Data &amp; Security Insights — Distilled</h1>
-          <p class="hero-lead">
-            Structured practitioner summaries and cross-session key pointers from the last 6 months of STACK Meetups. Every talk is broken down into its core <strong>Challenge to Solve</strong>, <strong>Solution</strong>, <strong>Lessons Learnt</strong>, and <strong>Key Pointers</strong>.
-          </p>
-          <div class="hero-actions">
-            <a href="#workspace" class="btn btn-primary" id="explore-sessions-btn">Browse Session Archive</a>
-            <button type="button" class="btn btn-secondary" id="jump-pointers-btn">Explore Compiled Pointers</button>
-            <a href="summaries/compiled-pointers.md" class="btn btn-ghost">View Markdown Index</a>
-          </div>
+  <main id="main-content" class="container main-area">
+    <section class="hero glass" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="status-dot"></span> GovTech Singapore <span class="eyebrow-divider">/</span> STACK Community</p>
+        <h1 id="hero-title">Engineering, AI, Data &amp; Security insights<span class="hero-highlight">— distilled.</span></h1>
+        <p class="hero-lead">Explore the talks, technical approaches and lessons shaping government technology. Every sharing connects to its original video and structured practitioner report.</p>
+        <div class="hero-actions">
+          <button class="button primary large" type="button" data-view="sessions" data-scroll-results>Browse session archive <span aria-hidden="true">↘</span></button>
+          <button class="button secondary large" type="button" data-view="explore" data-scroll-results>Explore key pointers</button>
         </div>
-
-        <aside class="hero-ledger" aria-label="Meetup overview">
-          <div class="ledger-header">
-            <span class="mono-label">PLAYLIST OVERVIEW</span>
-            <span class="mono-label" id="window-label">Jul – Nov 2026</span>
-          </div>
-          <dl class="ledger-stats">
-            <div class="ledger-stat">
-              <dt>Meetup Sessions</dt>
-              <dd id="stat-videos">—</dd>
-            </div>
-            <div class="ledger-stat">
-              <dt>Speaker Sharings</dt>
-              <dd id="stat-sharings">—</dd>
-            </div>
-            <div class="ledger-stat">
-              <dt>Total Runtime</dt>
-              <dd id="stat-hours">—</dd>
-            </div>
-            <div class="ledger-stat">
-              <dt>Latest Session</dt>
-              <dd id="stat-latest" class="mono-dd">—</dd>
-            </div>
-          </dl>
-          <div class="ledger-tracks" id="ledger-tracks" aria-label="Breakdown by track"></div>
-        </aside>
+        <p id="window-label" class="archive-window">Meetup archive</p>
       </div>
+      <aside class="hero-ledger" aria-label="Archive overview">
+        <div class="ledger-heading"><h2>Archive overview</h2><span class="ledger-icon" aria-hidden="true">▤</span></div>
+        <div class="metrics">
+          <div class="metric"><strong id="stat-videos">—</strong><span>Sessions</span></div>
+          <div class="metric"><strong id="stat-sharings">—</strong><span>Speaker sharings</span></div>
+          <div class="metric"><strong id="stat-hours">—</strong><span>Video runtime</span></div>
+        </div>
+        <div class="distribution-title">Sessions by track</div>
+        <div id="track-distribution" class="distribution-bars"></div>
+      </aside>
     </section>
-
-    <section class="workspace" id="workspace" aria-label="Meetup summaries explorer">
-      <div class="container">
-        <div class="controls-bar">
-          <div class="view-switcher" role="tablist" aria-label="View mode">
-            <button type="button" role="tab" id="tab-sessions" class="tab-btn is-active" aria-selected="true" aria-controls="sessions-view" data-view="sessions">
-              Session Archive
-            </button>
-            <button type="button" role="tab" id="tab-pointers" class="tab-btn" aria-selected="false" aria-controls="pointers-view" data-view="pointers">
-              Compiled Key Pointers
-            </button>
-          </div>
-
-          <div class="search-wrap">
-            <label for="search-input" class="sr-only">Search sessions, speakers, challenges, solutions, or lessons</label>
-            <svg class="search-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
-            </svg>
-            <input type="search" id="search-input" class="search-input" placeholder="Search talks, speakers, tools, challenges, lessons…" autocomplete="off">
+    <section id="workspace" aria-label="Meetup archive">
+      <div class="workspace-toolbar glass">
+        <div class="tabs-row">
+          <nav class="view-nav view-switcher" aria-label="Archive view">
+            <button type="button" data-view="sessions" aria-pressed="true">Session archive</button>
+            <button type="button" data-view="explore" aria-pressed="false">Compiled key pointers</button>
+            <button type="button" data-view="compare" aria-pressed="false">Compare <span id="compare-count" class="nav-count">0</span></button>
+          </nav>
+          <div class="search-field"><label for="search-input" class="sr-only">Search titles, speakers, summaries and details</label><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4 4"/></svg><input id="search-input" type="search" placeholder="Search talks, speakers or tools…" autocomplete="off"></div>
+        </div>
+        <div id="filter-bar" class="filter-bar">
+          <div id="track-filters" class="track-nav" role="group" aria-label="Filter by track"></div>
+          <div class="filter-controls">
+            <label class="filter-control mobile-track"><span>Track</span><select id="track-select" aria-label="Track"></select></label>
+            <label class="filter-control"><span>Speaker</span><select id="speaker-select" aria-label="Speaker"></select></label>
+            <label class="filter-control"><span>Dimension</span><select id="dimension-select" aria-label="Reporting dimension"><option value="all">All dimensions</option><option value="challenge_to_solve">Challenge to Solve</option><option value="solution">Solution</option><option value="lessons_learnt">Lessons Learnt</option><option value="key_pointers">Key Pointers</option></select></label>
+            <button type="button" id="reset-filters" class="text-button">Reset</button>
           </div>
         </div>
-
-        <div class="filter-row">
-          <div class="filter-group" id="track-filters" role="group" aria-label="Filter by meetup track">
-            <button type="button" class="filter-chip is-active" data-track="all" aria-pressed="true">All Tracks</button>
-            <button type="button" class="filter-chip" data-track="AI" aria-pressed="false">AI</button>
-            <button type="button" class="filter-chip" data-track="Data" aria-pressed="false">Data</button>
-            <button type="button" class="filter-chip" data-track="Engineering" aria-pressed="false">Engineering</button>
-            <button type="button" class="filter-chip" data-track="Cybersecurity" aria-pressed="false">Cybersecurity</button>
-          </div>
-
-          <p class="result-status" id="result-status" aria-live="polite">Loading meetup summaries…</p>
-        </div>
-
-        <!-- View 1: Session Archive -->
-        <div id="sessions-view" class="view-panel" role="tabpanel" aria-labelledby="tab-sessions">
-          <div id="sessions-grid" class="sessions-grid"></div>
-        </div>
-
-        <!-- View 2: Compiled Key Pointers -->
-        <div id="pointers-view" class="view-panel" role="tabpanel" aria-labelledby="tab-pointers" hidden>
-          <div class="pointers-toolbar">
-            <div class="filter-group" id="dimension-filters" role="group" aria-label="Focus on pointer dimension">
-              <button type="button" class="filter-chip is-active" data-dimension="all" aria-pressed="true">All 4 Dimensions</button>
-              <button type="button" class="filter-chip" data-dimension="challenge_to_solve" aria-pressed="false">Challenge to Solve</button>
-              <button type="button" class="filter-chip" data-dimension="solution" aria-pressed="false">Solution</button>
-              <button type="button" class="filter-chip" data-dimension="lessons_learnt" aria-pressed="false">Lessons Learnt</button>
-              <button type="button" class="filter-chip" data-dimension="key_pointers" aria-pressed="false">Key Pointers</button>
-            </div>
-            <button type="button" id="toggle-all-pointers" class="btn btn-ghost btn-sm" aria-expanded="false">
-              Expand all sharings
-            </button>
-          </div>
-          <div id="pointers-list" class="pointers-accordion"></div>
-        </div>
-
-        <div id="empty-state" class="empty-state" hidden>
-          <h2>No matching meetups or sharings</h2>
-          <p>Try clearing your search query or switching back to all tracks.</p>
-          <button type="button" id="reset-filters-btn" class="btn btn-secondary">Reset filters</button>
-        </div>
-
-        <noscript>
-          <div class="noscript-box">
-            <h2>JavaScript is disabled</h2>
-            <p>You can still read every summary directly in Markdown format:</p>
-            <p><a href="summaries/compiled-pointers.md">Open Compiled Key Pointers (Markdown)</a></p>
-          </div>
-        </noscript>
       </div>
+      <section id="topic-section" class="topic-section" aria-labelledby="topics-title" hidden>
+        <div class="section-head"><div><h2 id="topics-title">Explore by topic</h2><p>Keyword-matched sharings across all four tracks.</p></div><button type="button" id="clear-topic" class="text-button" hidden>Clear topic</button></div>
+        <div id="topics" class="topic-grid" role="group" aria-label="Filter by recurring topic"></div>
+      </section>
+      <div id="comparison-toolbar" class="comparison-toolbar glass" hidden><span id="comparison-status"></span><button class="button primary" type="button" data-view="compare">Compare selected</button><button class="text-button" type="button" id="clear-compare">Clear</button></div>
+      <div id="workbench" class="workbench">
+        <section class="results-panel" aria-labelledby="results-title">
+          <div class="section-head results-head">
+            <div><h2 id="results-title">Meetup sessions</h2><p id="result-status" role="status" aria-live="polite">Loading archive…</p></div>
+            <label class="sort-control"><span class="sr-only">Sort sessions</span><select id="sort-select"><option value="newest">Newest first</option><option value="oldest">Oldest first</option><option value="title">Title A–Z</option></select></label>
+          </div>
+          <div id="results" class="results-list session-grid"></div>
+          <button type="button" id="show-more" class="button secondary show-more" hidden>Show more</button>
+        </section>
+      </div>
+      <section id="compare-view" class="compare-view" aria-labelledby="compare-heading" hidden>
+        <div class="section-head"><div><h2 id="compare-heading">Compare insights</h2><p>Review the original reports side by side, dimension by dimension.</p></div><button class="button secondary" data-view="explore" type="button">Add sharings</button></div>
+        <div id="compare-content"></div>
+      </section>
+      <noscript><p>JavaScript is required to browse the archive. <a href="summaries/compiled-pointers.md">Read compiled pointers in Markdown.</a></p></noscript>
     </section>
+    <footer class="footer"><div><strong>STACK Meetups Compendium</strong><p>Practitioner summaries from GovTech Singapore’s STACK Meetups.</p></div><div class="footer-links"><a href="summaries/compiled-pointers.md">Source index ↗</a><a href="https://github.com/eitri-edd/stacked-meetup" target="_blank" rel="noopener noreferrer">GitHub ↗</a><a href="../">Production site ↗</a></div></footer>
   </main>
-
-  <footer class="site-footer">
-    <div class="container footer-inner">
-      <div>
-        <p class="footer-title">STACK Meetups Compendium</p>
-        <p class="footer-meta">
-          Talk summaries and key pointers from <a href="https://youtube.com/playlist?list=PLEpmxnWUCorme1Fke_7I5rZYUJhnkclGE" target="_blank" rel="noopener noreferrer">GovTech Singapore's STACK Meetups playlist</a>.
-        </p>
-      </div>
-      <div class="footer-links">
-        <a href="summaries/compiled-pointers.md">Compiled Pointers (.md)</a>
-        <a href="https://youtube.com/playlist?list=PLEpmxnWUCorme1Fke_7I5rZYUJhnkclGE" target="_blank" rel="noopener noreferrer">YouTube Playlist &#8599;</a>
-        <a href="https://github.com/eitri-edd/stacked-meetup" target="_blank" rel="noopener noreferrer">GitHub Repo &#8599;</a>
-      </div>
-    </div>
-  </footer>
-
-  <!-- Full-Screen Native Modal Reader for Session Summary -->
-  <dialog id="session-dialog" class="session-dialog" closedby="any" aria-labelledby="dialog-title">
-    <div class="dialog-shell">
-      <header class="dialog-header">
-        <div class="dialog-header-inner">
-          <div class="dialog-left-group">
-            <form method="dialog">
-              <button type="submit" class="btn btn-secondary btn-sm dialog-close-btn" aria-label="Close session summary" autofocus>
-                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M19 12H5M12 19l-7-7 7-7"/>
-                </svg>
-                <span>Back</span>
-              </button>
-            </form>
-            <div class="dialog-meta-row" id="dialog-meta"></div>
-          </div>
-          <div class="dialog-actions">
-            <button type="button" id="copy-md-btn" class="btn btn-ghost btn-sm">Copy Markdown</button>
-            <a id="dialog-md-link" href="#" class="btn btn-ghost btn-sm">View .md</a>
-            <a id="dialog-yt-link" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">Watch Video &#8599;</a>
-          </div>
-        </div>
-      </header>
-
-      <div class="dialog-body" id="dialog-body">
-        <div class="dialog-reading-column">
-          <h1 id="dialog-title" class="dialog-title"></h1>
-          <div id="dialog-content"></div>
-        </div>
-      </div>
-    </div>
+  <dialog id="reader-dialog" class="reader-dialog" aria-labelledby="inspector-title">
+    <section id="inspector" class="inspector"><h2 id="inspector-title" class="sr-only">Session report</h2></section>
   </dialog>
-
+  <div id="announcer" class="sr-only" aria-live="polite" role="status"></div>
   <script type="module" src="app.js"></script>
 </body>
 </html>

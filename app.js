@@ -1,652 +1,337 @@
-/* STACK Meetups Compendium — Client Application */
-
-const state = {
-  data: null,
-  view: "sessions", // "sessions" | "pointers"
-  track: "all",
-  dimension: "all", // "all" | "challenge_to_solve" | "solution" | "lessons_learnt" | "key_pointers"
-  query: "",
-  activeSessionId: null,
-};
-
+/* STACK Glass — session archive and evidence reader.
+   The source JSON and Markdown reports remain unchanged. */
+const $ = id => document.getElementById(id);
+const TRACKS = ['AI', 'Data', 'Engineering', 'Cybersecurity'];
 const DIMENSIONS = [
-  { key: "challenge_to_solve", label: "Challenge to Solve", cls: "dim-challenge" },
-  { key: "solution", label: "Solution", cls: "dim-solution" },
-  { key: "lessons_learnt", label: "Lessons Learnt", cls: "dim-lessons" },
-  { key: "key_pointers", label: "Key Pointers", cls: "dim-pointers" },
+  {key:'challenge_to_solve', label:'Challenge to Solve', cls:'dim-challenge'},
+  {key:'solution', label:'Solution', cls:'dim-solution'},
+  {key:'lessons_learnt', label:'Lessons Learnt', cls:'dim-lessons'},
+  {key:'key_pointers', label:'Key Pointers', cls:'dim-pointers'}
 ];
-
-const els = {
-  topBar: document.getElementById("top-bar"),
-  themeToggle: document.getElementById("theme-toggle"),
-  statVideos: document.getElementById("stat-videos"),
-  statSharings: document.getElementById("stat-sharings"),
-  statHours: document.getElementById("stat-hours"),
-  statLatest: document.getElementById("stat-latest"),
-  windowLabel: document.getElementById("window-label"),
-  ledgerTracks: document.getElementById("ledger-tracks"),
-  tabSessions: document.getElementById("tab-sessions"),
-  tabPointers: document.getElementById("tab-pointers"),
-  sessionsView: document.getElementById("sessions-view"),
-  pointersView: document.getElementById("pointers-view"),
-  sessionsGrid: document.getElementById("sessions-grid"),
-  pointersList: document.getElementById("pointers-list"),
-  searchInput: document.getElementById("search-input"),
-  trackFilters: document.getElementById("track-filters"),
-  dimensionFilters: document.getElementById("dimension-filters"),
-  toggleAllPointers: document.getElementById("toggle-all-pointers"),
-  resultStatus: document.getElementById("result-status"),
-  emptyState: document.getElementById("empty-state"),
-  resetFiltersBtn: document.getElementById("reset-filters-btn"),
-  jumpPointersBtn: document.getElementById("jump-pointers-btn"),
-  dialog: document.getElementById("session-dialog"),
-  dialogMeta: document.getElementById("dialog-meta"),
-  dialogTitle: document.getElementById("dialog-title"),
-  dialogContent: document.getElementById("dialog-content"),
-  dialogMdLink: document.getElementById("dialog-md-link"),
-  dialogYtLink: document.getElementById("dialog-yt-link"),
-  copyMdBtn: document.getElementById("copy-md-btn"),
-};
-
-function escapeHtml(str) {
-  return String(str ?? "")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
+// Deliberately transparent keyword classification; one sharing can match multiple topics.
+const TOPICS = [
+  {id:'governance', label:'Agent governance', detail:'Identity, guardrails & accountability', icon:'<path d="M12 22s8-3.5 8-11V5l-8-3-8 3v6c0 7.5 8 11 8 11Z"/><path d="m9 12 2 2 4-4"/>', patterns:[/agent(?:ic)?\s+(?:governance|security|identity|identities|guardrails|permissions|runtime|ops|trust|risk)/i,/non-human identit/i,/agent.{0,60}(?:guardrail|kill switch|audit trail|governance|permission|credential)/i,/(?:guardrail|governance|credential isolation).{0,60}agent/i,/trusted (?:llm|ai systems?)/i,/ai[- ]spm/i]},
+  {id:'platform', label:'Platform engineering', detail:'Composable infrastructure & runtimes', icon:'<path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5M3 16l9 5 9-5"/>', patterns:[/platform engineering/i,/kubernetes/i,/infrastructure platform/i,/platform products/i,/ephemeral (?:sandbox|workspace|environment)/i,/container stack/i,/composable (?:platform|infrastructure|primitive)/i,/gitops/i,/singpass.{0,35}infrastructure/i,/airlift/i,/\bPlatformAI\b/i,/cloud (?:infrastructure|platform|architecture)/i]},
+  {id:'data', label:'Trusted data', detail:'Context, standards & quality', icon:'<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 4 16 4 16 0V5M4 12c0 4 16 4 16 0"/>', patterns:[/data (?:quality|standard|governance|lineage|contract|engineering|catalog|integrity|trust|mesh|product|pipeline)/i,/context layer/i,/metadata/i,/semantic (?:layer|model|standard)/i,/trusted data/i,/data-centric/i]},
+  {id:'productivity', label:'Developer productivity', detail:'AI-native development & delivery', icon:'<path d="M3 5h18M3 12h18M3 19h18"/><circle cx="8" cy="5" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="10" cy="19" r="2"/>', patterns:[/developer productivity/i,/coding agent/i,/agentic (?:coding|development)/i,/software factor/i,/outer[- ]loop/i,/inner[- ]loop/i,/software development life cycle/i,/\bSDLC\b/i,/developer experience/i,/claude code/i,/CI\/CD/i,/\bAirlift\b/i,/\bIter\b/i]}
+];
+const state = {data:null, rows:[], view:'sessions', track:'all', topic:'all', speaker:'all', dimension:'all', query:'', sort:'newest', limit:12, selected:null, compared:new Set(), playing:false};
+const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const trackClass = track => 'track-' + String(track).toLowerCase().replace(/[^a-z]/g,'');
+const slug = v => String(v.filename).replace(/\.md$/,'');
+const rowKey = (v,i) => v.id + ':' + i;
+const seconds = timestamp => String(timestamp || '0').split(':').reduce((sum, part) => sum*60 + (Number(part)||0), 0);
+const readableDate = date => new Intl.DateTimeFormat('en-SG',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}).format(new Date(date+'T00:00:00Z'));
+const videoId = v => /^[A-Za-z0-9_-]{11}$/.test(v.id) ? v.id : '';
+const watchUrl = (v,t=0) => 'https://www.youtube.com/watch?v='+encodeURIComponent(videoId(v))+(t?'&t='+t+'s':'');
+const thumbnailUrl = v => 'https://i.ytimg.com/vi/'+encodeURIComponent(videoId(v))+'/hqdefault.jpg';
+const markdownUrl = v => /^summaries\/[\w-]+\.md$/.test(v.markdown_path) ? v.markdown_path : 'summaries/compiled-pointers.md';
+const displayTitle = v => {const title=v.title.replace(/^STACK Meetup\s*\[[^\]]+\]\s*[:–-]?\s*/i,'');return /^[A-Za-z]{3,9}\s+\d{4}$/.test(title)?v.track+' meetup — '+title:title;};
+const findVideo = id => state.data?.videos.find(v => v.id===id || slug(v)===id || v.date===id);
+const findRow = key => state.rows.find(r=>r.key===key);
+const selectedRow = () => state.selected?.kind==='sharing' ? findRow(state.selected.key) : null;
+const selectedVideo = () => selectedRow()?.video || (state.selected?.kind==='session' ? findVideo(state.selected.key) : null);
+const topicById = id => TOPICS.find(t=>t.id===id);
+const allText = sh => [sh.title,sh.speaker,sh.summary,...DIMENSIONS.flatMap(d=>sh[d.key]||[])].join(' ');
+const tagsFor = sh => TOPICS.filter(t=>t.patterns.some(p=>p.test(allText(sh)))).map(t=>t.id);
+const headerFor = {sessions:true,explore:true,compare:true};
+const hashFor = (v,r=null) => '#session='+encodeURIComponent(slug(v))+(r?'&sharing='+r.index:'');
+function announce(message) { $('announcer').textContent=message; }
+function setHash(hash,replace=false) { if(location.hash!==hash) history[replace?'replaceState':'pushState'](null,'',hash); }
+function badge(v) { return '<span class="track-badge '+trackClass(v.track)+'">'+esc(v.track)+'</span>'; }
+function iconMarkup(topic) { return '<svg viewBox="0 0 24 24" aria-hidden="true">'+topic.icon+'</svg>'; }
+function topicTag(id) { const t=topicById(id); return t?'<span class="topic-tag topic-'+t.id+'">'+esc(t.label)+'</span>':''; }
+function image(v, extra='') { return '<img src="'+thumbnailUrl(v)+'" alt="" width="480" height="270" loading="lazy" decoding="async" '+extra+'>'; }
+function thumb(v,label,attrs,title) { return '<button type="button" class="thumbnail" '+attrs+' aria-label="'+esc(title)+'">'+image(v)+'<span class="thumb-play" aria-hidden="true">▶</span><span class="thumbnail-label">'+esc(label)+'</span></button>'; }
+function listItems(items) { return items?.length ? '<ul>'+items.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>' : '<p>No pointers recorded for this dimension.</p>'; }
+function renderDims(sh, focus=state.dimension) { const dims=focus==='all' ? DIMENSIONS : DIMENSIONS.filter(d=>d.key===focus); return '<div class="dimension-stack">'+dims.map(d=>'<section class="dimension-section '+d.cls+'"><h3>'+d.label+'</h3>'+listItems(sh[d.key])+'</section>').join('')+'</div>'; }
+function renderMetrics() {
+  const data=state.data, counts=TRACKS.map(t=>[t,data.videos.filter(v=>v.track===t).length]), max=Math.max(1,...counts.map(x=>x[1]));
+  $('stat-videos').textContent=data.videos.length;
+  $('stat-sharings').textContent=state.rows.length;
+  $('stat-hours').textContent=(data.videos.reduce((sum,v)=>sum+(v.duration_seconds||0),0)/3600).toFixed(1)+'h';
+  $('window-label').textContent=data.window_label || 'STACK MEETUPS';
+  $('track-distribution').innerHTML=counts.map(([t,n])=>'<div class="distribution-row '+trackClass(t)+'"><span>'+esc(t)+'</span><span class="distribution-track"><span class="distribution-fill" style="width:'+n/max*100+'%"></span></span><strong>'+n+'</strong></div>').join('');
+  $('track-filters').innerHTML=[['all',data.videos.length],...counts].map(([t,n])=>'<button type="button" data-track="'+esc(t)+'" aria-pressed="'+(state.track===t)+'" class="'+trackClass(t)+'"><span class="track-dot" aria-hidden="true"></span>'+esc(t==='all'?'All tracks':t)+'<span class="nav-count">'+n+'</span></button>').join('');
+  $('track-select').innerHTML='<option value="all">All tracks</option>'+TRACKS.map(t=>'<option>'+esc(t)+'</option>').join('');
+  const speakers=[...new Set(state.rows.map(r=>r.sharing.speaker).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+  $('speaker-select').innerHTML='<option value="all">All speakers</option>'+speakers.map(s=>'<option value="'+esc(s)+'">'+esc(s)+'</option>').join('');
 }
-
-function trackClass(track) {
-  const key = String(track || "").toLowerCase();
-  if (key.includes("ai")) return "track-ai";
-  if (key.includes("data")) return "track-data";
-  if (key.includes("eng")) return "track-engineering";
-  if (key.includes("cyber") || key.includes("sec")) return "track-cybersecurity";
-  return "track-default";
+function renderTopics() {
+  $('topics').innerHTML=TOPICS.map(t=>{
+    const count=state.rows.filter(r=>r.topics.includes(t.id)).length;
+    return '<button type="button" class="topic-card topic-'+t.id+'" data-topic="'+t.id+'" aria-pressed="'+(state.topic===t.id)+'"><span class="topic-top"><span class="topic-icon">'+iconMarkup(t)+'</span><span class="topic-count">'+count+' sharings</span></span><strong>'+esc(t.label)+'</strong><small>'+esc(t.detail)+'</small></button>';
+  }).join('');
+  $('clear-topic').hidden=state.topic==='all';
 }
-
-function timestampToSeconds(ts) {
-  const parts = String(ts || "").match(/\d+/g)?.map(Number) || [];
-  if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2];
-  if (parts.length === 2) return parts[0] * 60 + parts[1];
-  return parts[0] || 0;
+function matches(row) {
+  const q=state.query.trim().toLowerCase();
+  const v=row.video, sh=row.sharing;
+  return (state.track==='all'||v.track===state.track) &&
+    (state.topic==='all'||row.topics.includes(state.topic)) &&
+    (state.speaker==='all'||sh.speaker===state.speaker) &&
+    (state.dimension==='all'||(sh[state.dimension]||[]).length>0) &&
+    (!q||[v.title,v.track,v.date,sh.title,sh.speaker,sh.summary,
+      ...(state.dimension==='all'?DIMENSIONS.flatMap(d=>sh[d.key]||[]):sh[state.dimension]||[])].join(' ').toLowerCase().includes(q));
 }
-
-function formatDateReadable(iso) {
-  const [y, m, d] = String(iso).split("-").map(Number);
-  if (!y || !m || !d) return iso;
-  return new Intl.DateTimeFormat("en-SG", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  }).format(new Date(Date.UTC(y, m - 1, d)));
+function sorted(items,title,date) {
+  return [...items].sort((a,b)=>state.sort==='title'?title(a).localeCompare(title(b)):state.sort==='oldest'?date(a).localeCompare(date(b)):date(b).localeCompare(date(a)));
 }
-
-/* ==========================================================================
-   Two-State Color Scheme Toggle (Modern Web Guidance compliant)
-   ========================================================================== */
-
-function setupThemeToggle() {
-  const meta = document.querySelector('meta[name="color-scheme"]');
-  const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
-
-  const getSystemScheme = () => (darkQuery.matches ? "dark" : "light");
-
-  const getStored = () => {
-    try {
-      const v = localStorage.getItem("color-scheme");
-      return v === "light" || v === "dark" ? v : null;
-    } catch {
-      return null;
-    }
-  };
-
-  const applyScheme = (stored) => {
-    meta.content = stored ?? "light dark";
-  };
-
-  els.themeToggle.addEventListener("click", () => {
-    const stored = getStored();
-    const system = getSystemScheme();
-    const currentRendered = stored ?? system;
-    const target = currentRendered === "dark" ? "light" : "dark";
-
-    if (target === system) {
-      try {
-        localStorage.removeItem("color-scheme");
-      } catch {}
-      applyScheme(null);
-    } else {
-      try {
-        localStorage.setItem("color-scheme", target);
-      } catch {}
-      applyScheme(target);
-    }
-  });
-
-  window.addEventListener("storage", (e) => {
-    if (e.key === "color-scheme") {
-      applyScheme(getStored());
-    }
-  });
+function filteredRows() { return sorted(state.rows.filter(matches),r=>r.sharing.title,r=>r.video.date); }
+function filteredSessions() {
+  const matching=new Set(filteredRows().map(r=>r.video.id));
+  const q=state.query.trim().toLowerCase();
+  return sorted(state.data.videos.filter(v=>matching.has(v.id) || (
+    state.topic==='all' && state.speaker==='all' && state.dimension==='all' &&
+    (state.track==='all'||v.track===state.track) && q &&
+    [v.title,v.executive_summary,...v.key_themes,...v.overall_takeaways].join(' ').toLowerCase().includes(q)
+  )),v=>v.title,v=>v.date);
 }
-
-/* ==========================================================================
-   Header Hide-on-Scroll Fallback (where CSS scroll-state queries aren't supported)
-   ========================================================================== */
-
-function setupScrollBarFallback() {
-  if (CSS.supports("container-type", "scroll-state")) return;
-  let lastY = window.scrollY;
-  window.addEventListener(
-    "scroll",
-    () => {
-      const maxY = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
-      const y = Math.max(0, Math.min(window.scrollY, maxY));
-      if (y === lastY) return;
-      els.topBar.classList.toggle("is-hidden", y > lastY && y > els.topBar.offsetHeight);
-      lastY = y;
-    },
-    { passive: true }
-  );
+function renderFilters() {
+  $('track-select').value=state.track;
+  $('speaker-select').value=state.speaker;
+  $('dimension-select').value=state.dimension;
+  $('sort-select').value=state.sort;
+  // Do not replace a focused search field or topic button during typing.
+  if($('search-input').value!==state.query) $('search-input').value=state.query;
+  document.querySelectorAll('[data-track]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.track===state.track)));
+  document.querySelectorAll('[data-topic]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.topic===state.topic)));
+  $('clear-topic').hidden=state.topic==='all';
 }
-
-/* ==========================================================================
-   Dialog Light-Dismiss Fallback for Safari (without closedby)
-   ========================================================================== */
-
-function setupDialogFallbacks() {
-  if (!("closedBy" in HTMLDialogElement.prototype)) {
-    const outside = (e, dialog) => {
-      const r = dialog.getBoundingClientRect();
-      return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
-    };
-    let pressedOutside = false;
-    els.dialog.addEventListener("pointerdown", (e) => {
-      pressedOutside = outside(e, els.dialog);
-    });
-    els.dialog.addEventListener("pointerup", (e) => {
-      if (pressedOutside && outside(e, els.dialog)) {
-        els.dialog.close();
-      }
-      pressedOutside = false;
-    });
-  }
-
-  els.dialog.addEventListener("close", () => {
-    els.dialog.returnValue = "";
-    state.activeSessionId = null;
-    if (location.hash.startsWith("#session=")) {
-      history.replaceState(null, "", location.pathname + location.search);
-    }
-  });
+function renderComparisonBar() {
+  const n=state.compared.size;
+  $('compare-count').textContent=n;
+  $('comparison-toolbar').hidden=!n||state.view==='compare';
+  $('comparison-status').textContent=n+' of 3 sharings selected'+(n===3?' · Maximum reached':'');
+  $('comparison-toolbar').querySelector('[data-view=compare]').disabled=n<2;
+  document.querySelectorAll('[data-compare]').forEach(i=>{i.checked=state.compared.has(i.dataset.compare);i.disabled=n>=3&&!i.checked;});
 }
-
-/* ==========================================================================
-   Filtering Helpers
-   ========================================================================== */
-
-function matchesTrack(video) {
-  if (state.track === "all") return true;
-  return String(video.track || "").toLowerCase() === state.track.toLowerCase();
+function renderResults() {
+  const isSessions=state.view==='sessions', all=isSessions?filteredSessions():filteredRows();
+  const total=isSessions?state.data.videos.length:state.rows.length;
+  const topic=topicById(state.topic);
+  $('results-title').textContent=isSessions?'Meetup sessions':topic?topic.label:'Compiled speaker sharings';
+  $('result-status').textContent=all.length+' of '+total+(isSessions?' sessions':' sharings')+(topic?' · '+topic.label:'');
+  $('results').classList.toggle('session-grid',isSessions);
+  $('results').classList.toggle('pointer-list',!isSessions);
+  $('results').innerHTML=all.length?all.slice(0,state.limit).map(isSessions?sessionCard:sharingCard).join(''):
+    '<div class="empty-state"><h3>No matching results</h3><p>Try a different search or reset your filters.</p><button class="button secondary" type="button" data-reset>Reset filters</button></div>';
+  $('show-more').hidden=all.length<=state.limit;
+  $('show-more').textContent='Show more ('+Math.max(0,all.length-state.limit)+' remaining)';
+  renderComparisonBar();
 }
-
-function sharingSearchHaystack(video, sh) {
-  return [
-    video.title,
-    video.date,
-    video.track,
-    sh.title,
-    sh.speaker,
-    sh.summary,
-    ...(sh.challenge_to_solve || []),
-    ...(sh.solution || []),
-    ...(sh.lessons_learnt || []),
-    ...(sh.key_pointers || []),
-  ]
-    .join(" ")
-    .toLowerCase();
+function sharingCard(row) {
+  const {video:v, sharing:sh,key}=row;
+  const d=DIMENSIONS.find(d=>d.key===state.dimension);
+  const preview=d?(sh[d.key]||[])[0]||sh.summary:sh.summary;
+  const attrs='data-open-sharing="'+esc(key)+'"';
+  return '<article class="evidence-card pointer-card">'+
+    thumb(v,sh.timestamp,attrs+' data-play','Watch '+sh.title)+
+    '<div class="card-content"><div class="card-meta">'+badge(v)+'<span>'+esc(readableDate(v.date))+' · '+esc(sh.timestamp)+'</span></div>'+
+    '<button type="button" class="card-title" '+attrs+'>'+esc(sh.title)+'</button>'+
+    '<p class="card-speaker">'+esc(sh.speaker)+'</p><p class="card-summary">'+(d?'<strong>'+d.label+': </strong>':'')+esc(preview)+'</p>'+
+    '<div class="card-actions"><button class="button secondary" type="button" '+attrs+'>Read full sharing ↗</button>'+
+    '<label class="compare-check"><input type="checkbox" aria-label="'+esc('Compare '+sh.title)+'" data-compare="'+esc(key)+'" '+(state.compared.has(key)?'checked':'')+'>Compare</label>'+
+    '<a class="text-button" href="'+esc(watchUrl(v,seconds(sh.timestamp)))+'" target="_blank" rel="noopener noreferrer">YouTube ↗</a></div></div>'+
+    '<details class="pointer-details"><summary>View '+(d?d.label:'all four reporting dimensions')+'</summary>'+renderDims(sh)+'</details></article>';
 }
-
-function videoSearchHaystack(video) {
-  return [
-    video.title,
-    video.date,
-    video.track,
-    video.filename,
-    video.executive_summary,
-    ...(video.key_themes || []),
-    ...(video.overall_takeaways || []),
-    ...(video.sharings || []).map((sh) => sharingSearchHaystack(video, sh)),
-  ]
-    .join(" ")
-    .toLowerCase();
+function sessionCard(v) {
+  const attrs='data-open-session="'+esc(v.id)+'"';
+  const chapters=v.sharings.slice(0,3);
+  const more=v.sharings.length-chapters.length;
+  return '<article class="evidence-card session-card">'+thumb(v,v.duration,attrs+' data-play','Watch '+displayTitle(v))+
+    '<div class="card-content"><div class="card-meta">'+badge(v)+'<span>'+esc(readableDate(v.date))+'</span></div>'+
+    '<button type="button" class="card-title" '+attrs+'>'+esc(displayTitle(v))+'</button>'+
+    '<p class="card-summary">'+esc(v.executive_summary)+'</p>'+
+    '<div class="card-themes">'+(v.key_themes||[]).slice(0,3).map(t=>'<span>'+esc(t)+'</span>').join('')+'</div>'+
+    '<div class="sharing-preview"><strong>'+v.sharings.length+' speaker sharings</strong><ol>'+chapters.map(sh=>'<li>'+esc(sh.title)+'</li>').join('')+'</ol>'+
+    (more?'<small>+'+more+' more in the full report</small>':'')+'</div>'+
+    '<div class="card-actions"><button type="button" class="button primary" '+attrs+'>Read session report <span aria-hidden="true">↗</span></button>'+
+    '<a class="text-button" href="'+esc(markdownUrl(v))+'">Markdown ↗</a></div></div></article>';
 }
-
-function getFilteredVideos() {
-  const q = state.query.trim().toLowerCase();
-  return (state.data?.videos || []).filter((v) => {
-    if (!matchesTrack(v)) return false;
-    if (!q) return true;
-    return videoSearchHaystack(v).includes(q);
-  });
+function playerMarkup(v,t) {
+  const id=videoId(v);
+  if(!id) return '<p>Video unavailable. See the original Markdown report.</p>';
+  if(state.playing) return '<iframe title="'+esc('Source video: '+displayTitle(v))+'" src="https://www.youtube-nocookie.com/embed/'+id+'?start='+t+'&autoplay=1&rel=0" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>';
+  return '<button type="button" class="poster" data-load-video aria-label="'+esc('Play source video'+(t?' at '+(selectedRow()?.sharing.timestamp||t):''))+'">'+image(v)+'<span class="thumb-play" aria-hidden="true">▶</span><span class="poster-label">Play source video'+(t?' · '+esc(selectedRow()?.sharing.timestamp||t):'')+'</span></button>';
 }
-
-function getFilteredSharings() {
-  const q = state.query.trim().toLowerCase();
-  const out = [];
-  for (const video of state.data?.videos || []) {
-    if (!matchesTrack(video)) continue;
-    for (const sh of video.sharings || []) {
-      if (q && !sharingSearchHaystack(video, sh).includes(q)) continue;
-      out.push({ video, sharing: sh });
-    }
-  }
-  return out;
+function renderInspector() {
+  const v=selectedVideo(), r=selectedRow(), el=$('inspector');
+  if(!v) { el.innerHTML='<h2 id="inspector-title" class="sr-only">Session report</h2>';state.playing=false;return; }
+  const sh=r?.sharing,t=sh?seconds(sh.timestamp):0;
+  const title=sh?sh.title:v.title;
+  const report=sh?
+    '<section class="inspector-body"><p class="source-line">Source: '+esc(v.title)+' · '+esc(sh.timestamp)+'</p><h3>Sharing summary</h3><p>'+esc(sh.summary)+'</p>'+
+      (r.topics.length?'<div class="topic-tags" aria-label="Matched topics">'+r.topics.map(topicTag).join('')+'</div>':'')+'</section>'+renderDims(sh,'all'):
+    '<section class="inspector-body"><h3>Executive summary</h3><p>'+esc(v.executive_summary)+'</p><div class="topic-tags">'+(v.key_themes||[]).map(t=>'<span class="track-badge">'+esc(t)+'</span>').join('')+'</div></section>'+
+    '<section class="inspector-body"><h3>Overall session takeaways</h3><div class="takeaways">'+listItems(v.overall_takeaways)+'</div></section>'+
+    '<h3 class="reader-section-title">Session sharings &amp; key pointers</h3>'+
+    v.sharings.map((s,i)=>'<article class="reader-sharing"><div class="card-meta"><span>'+esc(s.timestamp)+'</span> · <span>'+esc(s.speaker)+'</span></div><h3>'+esc(s.title)+'</h3><p>'+esc(s.summary)+'</p><button type="button" class="text-button" data-open-sharing="'+esc(rowKey(v,i))+'">Open sharing &amp; video →</button><details class="reader-inline"><summary>Read all four dimensions</summary>'+renderDims(s,'all')+'</details></article>').join('');
+  el.innerHTML='<header class="reader-top"><div class="reader-top-inner"><button type="button" class="button secondary reader-back" data-close-inspector><span aria-hidden="true">←</span> Back to archive</button>'+
+    '<div class="reader-top-actions"><a class="button secondary" href="'+esc(markdownUrl(v))+'">Markdown ↗</a><button class="button secondary" type="button" data-copy-md>Copy Markdown</button><button class="button secondary" type="button" data-copy-link>Copy link</button><a class="button primary" href="'+watchUrl(v,t)+'" target="_blank" rel="noopener noreferrer">YouTube ↗</a></div></div></header>'+
+    '<div class="reader-scroll"><div class="reader-inner"><header class="reader-title"><div class="card-meta">'+badge(v)+'<span>'+esc(readableDate(v.date))+' · '+esc(sh?sh.timestamp:v.duration)+'</span></div>'+
+    '<h2 id="inspector-title" tabindex="-1">'+esc(title)+'</h2><p class="card-speaker">'+esc(sh?sh.speaker:v.sharings.length+' speaker sharings · '+v.duration)+'</p></header>'+
+    '<div class="reader-layout"><div class="reader-report">'+report+
+    '<div class="inspector-actions">'+(sh?'<button class="button secondary" type="button" data-open-session="'+esc(v.id)+'">Full session overview</button>':'')+'<a class="button secondary" href="'+esc(markdownUrl(v))+'">Read source Markdown ↗</a></div></div>'+
+    '<aside class="reader-video" aria-label="Source video and chapters"><section class="video-panel"><div class="video-heading"><span>Source video</span><span>'+esc(sh?sh.timestamp:v.duration)+'</span></div>'+
+    '<div class="video-frame">'+playerMarkup(v,t)+'</div><div class="video-meta"><span>'+(sh?'Starts at '+esc(sh.timestamp):'Full session · '+esc(v.duration))+'</span><a href="'+watchUrl(v,t)+'" target="_blank" rel="noopener noreferrer">Open in YouTube ↗</a></div></section>'+
+    '<section class="chapter-panel"><h3>Session chapters ('+v.sharings.length+')</h3><div class="chapter-list">'+v.sharings.map((s,i)=>'<button class="chapter" type="button" data-open-sharing="'+esc(rowKey(v,i))+'" '+(r?.index===i?'aria-current="true"':'')+'><time>'+esc(s.timestamp)+'</time><span>'+esc(s.title)+'</span></button>').join('')+'</div></section></aside></div></div></div>';
 }
-
-/* ==========================================================================
-   Rendering: Stats, Sessions Grid, Compiled Pointers, Modal Dialog
-   ========================================================================== */
-
-function renderStats() {
-  const d = state.data;
-  els.statVideos.textContent = d.total_videos;
-  els.statSharings.textContent = d.total_sharings;
-  const totalSeconds = (d.videos || []).reduce((acc, v) => acc + (v.duration_seconds || 0), 0);
-  els.statHours.textContent = `${(totalSeconds / 3600).toFixed(1)}h`;
-  const latestDate = d.videos?.[0]?.date;
-  els.statLatest.textContent = latestDate ? formatDateReadable(latestDate) : "—";
-  if (d.window_label) {
-    els.windowLabel.textContent = d.window_label.replace("Last 6 Months ", "").replace(/[()]/g, "");
-  }
-
-  const counts = {};
-  for (const v of d.videos || []) {
-    counts[v.track] = (counts[v.track] || 0) + 1;
-  }
-  els.ledgerTracks.innerHTML = Object.entries(counts)
-    .sort((a, b) => b[1] - a[1])
-    .map(
-      ([track, count]) =>
-        `<span class="track-badge ${trackClass(track)}">${escapeHtml(track)} · ${count}</span>`
-    )
-    .join("");
+function stopPlayback() { state.playing=false;$('inspector').querySelector('iframe')?.remove(); }
+function hideReader() {
+  const dialog=$('reader-dialog');
+  if(dialog.open)dialog.close();
 }
-
-function renderDimensionsHtml(sh, focusDimension = "all") {
-  const activeDims =
-    focusDimension === "all" ? DIMENSIONS : DIMENSIONS.filter((d) => d.key === focusDimension);
-
-  return `
-    <div class="dimensions-grid ${activeDims.length === 1 ? "is-single" : ""}">
-      ${activeDims
-        .map((dim) => {
-          const items = sh[dim.key] || [];
-          return `
-            <div class="dimension-box ${dim.cls}">
-              <h4 class="dimension-title">
-                <span class="dimension-dot" aria-hidden="true"></span>
-                ${escapeHtml(dim.label)}
-              </h4>
-              <ul class="dimension-list">
-                ${items.map((pt) => `<li>${escapeHtml(pt)}</li>`).join("")}
-              </ul>
-            </div>
-          `;
-        })
-        .join("")}
-    </div>
-  `;
+function revealInspector() {
+  const dialog=$('reader-dialog');
+  if(!dialog.open)dialog.showModal();
+  const scroll=$('inspector').querySelector('.reader-scroll');
+  if(scroll)scroll.scrollTop=0;
+  $('inspector-title')?.focus({preventScroll:true});
 }
-
-function renderSessions() {
-  const videos = getFilteredVideos();
-  els.resultStatus.textContent = `Showing ${videos.length} of ${state.data.total_videos} meetup sessions`;
-  els.emptyState.hidden = videos.length > 0;
-
-  if (videos.length === 0) {
-    els.sessionsGrid.innerHTML = "";
+function closeReader() {
+  const selection=state.selected;
+  stopPlayback();hideReader();state.selected=null;setHash('#'+state.view,true);
+  renderInspector();
+  const trigger=selection&&[...document.querySelectorAll(selection.kind==='sharing'?'[data-open-sharing]':'[data-open-session]')].find(el=>
+    (selection.kind==='sharing'?el.dataset.openSharing:el.dataset.openSession)===selection.key);
+  (trigger||$('search-input')).focus({preventScroll:true});
+}
+function selectEvidence(kind,key,{play=false,history=true,focus=false}={}) {
+  const r=kind==='sharing'?findRow(key):null,v=r?.video||(kind==='session'?findVideo(key):null);
+  if(!v) return;
+  const wasPlaying=state.playing && selectedVideo()?.id===v.id;
+  state.selected={kind,key:kind==='sharing'?r.key:v.id};
+  // A chapter follows an already-playing video. Other recordings require explicit play.
+  state.playing=play||(kind==='sharing'&&wasPlaying);
+  if(history) setHash(hashFor(v,r));
+  renderInspector();
+  if(focus) revealInspector();
+}
+function renderCompare() {
+  const rows=[...state.compared].map(findRow).filter(Boolean);
+  const dims=state.dimension==='all'?DIMENSIONS:DIMENSIONS.filter(d=>d.key===state.dimension);
+  if(rows.length<2) {
+    $('compare-content').innerHTML='<div class="empty-state"><h3>Select at least two sharings</h3><p>Check Compare next to up to three sharings in the insights explorer. Then compare their reports here.</p><button type="button" class="button primary" data-view="explore">Browse sharings</button></div>';
     return;
   }
-
-  els.sessionsGrid.innerHTML = videos
-    .map((v, idx) => {
-      const deferCls = idx >= 3 ? " is-deferred" : "";
-      const previewTalks = (v.sharings || []).slice(0, 3);
-      const moreCount = Math.max(0, (v.sharings || []).length - previewTalks.length);
-      return `
-        <div class="session-card-wrap${deferCls}">
-          <article class="session-card">
-            <div class="card-thumb-wrap">
-              <img class="card-thumb" src="${escapeHtml(v.thumbnail)}" alt="" width="480" height="270" loading="${idx < 3 ? "eager" : "lazy"}" decoding="async">
-              <span class="card-duration">${escapeHtml(v.duration)}</span>
-            </div>
-            <div class="card-body">
-              <div class="card-meta">
-                <span class="track-badge ${trackClass(v.track)}">${escapeHtml(v.track)}</span>
-                <time class="card-date" datetime="${escapeHtml(v.date)}">${escapeHtml(formatDateReadable(v.date))}</time>
-              </div>
-              <h2 class="card-title">${escapeHtml(v.title)}</h2>
-              <p class="card-summary">${escapeHtml(v.executive_summary)}</p>
-
-              <div class="card-themes">
-                ${(v.key_themes || [])
-                  .slice(0, 4)
-                  .map((t) => `<span class="theme-tag">${escapeHtml(t)}</span>`)
-                  .join("")}
-              </div>
-
-              <div class="card-sharings-preview">
-                <span class="card-sharings-label">${v.sharings.length} Sharings Inside</span>
-                <ol class="card-sharings-list">
-                  ${previewTalks.map((s) => `<li>${escapeHtml(s.title)}</li>`).join("")}
-                </ol>
-                ${moreCount > 0 ? `<p class="card-sharings-more">+ ${moreCount} more sharing${moreCount > 1 ? "s" : ""}…</p>` : ""}
-              </div>
-
-              <div class="card-footer">
-                <button type="button" class="btn btn-primary btn-sm card-primary-cta" data-open-session="${escapeHtml(v.id)}">
-                  Read Summary &amp; Pointers
-                </button>
-                <div class="card-secondary-links">
-                  <a href="${escapeHtml(v.markdown_path)}" class="card-file-link" title="Open ${escapeHtml(v.filename)}">
-                    <code>${escapeHtml(v.filename)}</code>
-                  </a>
-                  <a href="${escapeHtml(v.url)}" target="_blank" rel="noopener noreferrer" class="card-yt-link" aria-label="Watch ${escapeHtml(v.title)} on YouTube">
-                    Watch on YouTube &#8599;
-                  </a>
-                </div>
-              </div>
-            </div>
-          </article>
-        </div>
-      `;
-    })
-    .join("");
+  const cell=(html,cls='')=>'<div class="compare-cell '+cls+'" role="cell">'+html+'</div>';
+  // Layout uses CSS grid sub-elements with semantic rows and cells via display:contents.
+  const makeRow=(label,contents,cls='')=>'<div class="compare-row" role="row"><div class="compare-cell compare-label '+cls+'" role="rowheader">'+label+'</div>'+contents.join('')+'</div>';
+  $('compare-content').innerHTML='<div class="compare-scroll" tabindex="0" role="region" aria-label="Scrollable comparison"><div class="compare-grid" role="table" aria-label="Sharing comparison" style="--compare-columns:'+rows.length+'">'+
+    makeRow('Source evidence',rows.map(r=>cell(thumb(r.video,r.sharing.timestamp,'data-open-sharing="'+esc(r.key)+'" data-play','Watch '+r.sharing.title)+badge(r.video)+'<h3>'+esc(r.sharing.title)+'</h3><p>'+esc(r.sharing.speaker)+'</p><button type="button" class="button secondary" data-open-sharing="'+esc(r.key)+'">Inspect evidence</button><button type="button" class="text-button" data-remove-compare="'+esc(r.key)+'">Remove</button>','compare-header')))+
+    makeRow('Sharing summary',rows.map(r=>cell('<p class="summary">'+esc(r.sharing.summary)+'</p>')))+
+    dims.map(d=>makeRow(d.label,rows.map(r=>cell(listItems(r.sharing[d.key]))),d.cls)).join('')+'</div></div>';
 }
-
-function renderPointers() {
-  const rows = getFilteredSharings();
-  els.resultStatus.textContent = `Showing ${rows.length} of ${state.data.total_sharings} speaker sharings`;
-  els.emptyState.hidden = rows.length > 0;
-
-  if (rows.length === 0) {
-    els.pointersList.innerHTML = "";
-    return;
+function renderView() {
+  document.querySelectorAll('.view-nav [data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===state.view)));
+  $('topic-section').hidden=state.view!=='explore';
+  $('filter-bar').classList.toggle('compare-mode',state.view==='compare');
+  $('workbench').hidden=state.view==='compare';
+  $('compare-view').hidden=state.view!=='compare';
+  renderFilters();renderComparisonBar();
+  if(state.view==='compare') renderCompare();else renderResults();
+  renderInspector();
+}
+function setView(view,{hash=true}={}) {
+  if(!Object.hasOwn(headerFor,view)) return;
+  stopPlayback();hideReader();state.view=view;state.selected=null;state.limit=view==='sessions'?12:8;
+  if(view==='sessions')state.topic='all';
+  if(hash)setHash('#'+view);
+  renderView();
+}
+function updateFilters() {
+  state.limit=state.view==='sessions'?12:8;renderFilters();
+  if(state.view==='compare') {renderCompare();return;}
+  renderResults();
+}
+function resetFilters() { Object.assign(state,{track:'all',topic:'all',speaker:'all',dimension:'all',query:'',sort:'newest'});updateFilters(); }
+function toggleCompare(key,checked) {
+  if(!findRow(key))return;
+  if(checked&&state.compared.size<3)state.compared.add(key);else if(!checked)state.compared.delete(key);
+  renderComparisonBar();if(state.view==='compare')renderCompare();
+  announce(state.compared.size+' sharings selected for comparison');
+}
+function handleHash() {
+  const raw=location.hash.slice(1);
+  if(raw.startsWith('session=')) {
+    const p=new URLSearchParams(raw),v=findVideo(p.get('session')), index=p.get('sharing');
+    if(v) {
+      stopPlayback();
+      state.view=index!==null?'explore':'sessions';
+      if(index!==null&&/^\d+$/.test(index)&&v.sharings[Number(index)]) state.selected={kind:'sharing',key:rowKey(v,Number(index))};
+      else state.selected={kind:'session',key:v.id};
+      // Render enough results to keep deep-linked items visible when unfiltered.
+      const selectedIndex=state.view==='explore'?filteredRows().findIndex(r=>r.key===state.selected.key):filteredSessions().findIndex(x=>x.id===v.id);
+      state.limit=Math.max(state.view==='sessions'?12:8,selectedIndex+1);
+      renderView();
+      if(state.selected) revealInspector();
+      return;
+    }
   }
-
-  els.pointersList.innerHTML = rows
-    .map(({ video, sharing }, idx) => {
-      const deferCls = idx >= 6 ? " is-deferred" : "";
-      const tsSec = timestampToSeconds(sharing.timestamp);
-      const tsUrl = `${video.url}&t=${tsSec}s`;
-      const isOpen = idx < 2 || state.dimension !== "all" || state.query.trim().length > 0;
-      return `
-        <details class="pointer-item${deferCls}"${isOpen ? " open" : ""}>
-          <summary class="pointer-summary">
-            <div class="pointer-summary-main">
-              <div class="pointer-summary-top">
-                <span class="track-badge ${trackClass(video.track)}">${escapeHtml(video.track)}</span>
-                <span class="card-date">${escapeHtml(video.date)} · ${escapeHtml(sharing.timestamp)}</span>
-              </div>
-              <span class="pointer-sharing-title">${escapeHtml(sharing.title)}</span>
-              <span class="pointer-sharing-speaker">${escapeHtml(sharing.speaker)} — ${escapeHtml(video.title)}</span>
-            </div>
-          </summary>
-          <div class="pointer-content">
-            <div class="pointer-context-bar">
-              <span>From <strong>${escapeHtml(video.title)}</strong> (${escapeHtml(video.filename)})</span>
-              <div class="pointer-links">
-                <button type="button" class="text-link" data-open-session="${escapeHtml(video.id)}">Open full session</button>
-                <a class="text-link" href="${escapeHtml(video.markdown_path)}">View .md</a>
-                <a class="timestamp-pill" href="${escapeHtml(tsUrl)}" target="_blank" rel="noopener noreferrer">Jump to ${escapeHtml(sharing.timestamp)} &#8599;</a>
-              </div>
-            </div>
-            <p class="pointer-blurb">${escapeHtml(sharing.summary)}</p>
-            ${renderDimensionsHtml(sharing, state.dimension)}
-          </div>
-        </details>
-      `;
-    })
-    .join("");
-
-  syncExpandAllButton();
+  const view=raw==='pointers'||raw==='pointers-view'?'explore':raw==='sessions-view'?'sessions':Object.hasOwn(headerFor,raw)?raw:'sessions';
+  setView(view,{hash:false});
 }
-
-function syncExpandAllButton() {
-  const items = els.pointersList.querySelectorAll(":scope > details");
-  const allOpen = items.length > 0 && Array.prototype.every.call(items, (d) => d.open);
-  els.toggleAllPointers.setAttribute("aria-expanded", String(allOpen));
-  els.toggleAllPointers.textContent = allOpen ? "Collapse all sharings" : "Expand all sharings";
-}
-
-function openSessionModal(videoId) {
-  const video = (state.data?.videos || []).find((v) => v.id === videoId || v.date === videoId || v.filename === videoId);
-  if (!video) return;
-
-  state.activeSessionId = video.id;
-  els.dialogMeta.innerHTML = `
-    <span class="track-badge ${trackClass(video.track)}">${escapeHtml(video.track)}</span>
-    <span>${escapeHtml(formatDateReadable(video.date))}</span>
-    <span>·</span>
-    <span>${escapeHtml(video.duration)}</span>
-  `;
-  els.dialogTitle.textContent = video.title;
-  els.dialogMdLink.href = video.markdown_path;
-  els.dialogMdLink.textContent = video.filename;
-  els.dialogYtLink.href = video.url;
-  els.copyMdBtn.textContent = "Copy Markdown";
-
-  els.dialogContent.innerHTML = `
-    <p class="dialog-exec">${escapeHtml(video.executive_summary)}</p>
-    <div class="card-themes" style="margin-bottom: 1.25rem;">
-      ${(video.key_themes || []).map((t) => `<span class="theme-tag">${escapeHtml(t)}</span>`).join("")}
-    </div>
-    <section class="dialog-takeaways" aria-label="Overall session takeaways">
-      <h2 class="dialog-section-heading">Overall Session Takeaways</h2>
-      <ul>
-        ${(video.overall_takeaways || []).map((item) => `<li>${escapeHtml(item)}</li>`).join("")}
-      </ul>
-    </section>
-    <h2 class="dialog-sharings-heading">Session Sharings &amp; Key Pointers (${video.sharings.length})</h2>
-    <div>
-      ${(video.sharings || [])
-        .map((sh, i) => {
-          const tsSec = timestampToSeconds(sh.timestamp);
-          const tsUrl = `${video.url}&t=${tsSec}s`;
-          return `
-            <article class="dialog-sharing">
-              <div class="dialog-sharing-head">
-                <h3 class="dialog-sharing-title">${i + 1}. ${escapeHtml(sh.title)}</h3>
-                <a class="timestamp-pill" href="${escapeHtml(tsUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(sh.timestamp)} &#8599;</a>
-              </div>
-              <p class="dialog-sharing-speaker">${escapeHtml(sh.speaker)}</p>
-              <p class="dialog-sharing-summary">${escapeHtml(sh.summary)}</p>
-              ${renderDimensionsHtml(sh, "all")}
-            </article>
-          `;
-        })
-        .join("")}
-    </div>
-  `;
-
-  if (!els.dialog.open) {
-    els.dialog.showModal();
+function themeSetup() {
+  function update() {
+    const dark=document.documentElement.dataset.theme!=='light';
+    $('theme-label').textContent=dark?'Light mode':'Dark mode';
+    $('theme-toggle').setAttribute('aria-label',dark?'Switch to light mode':'Switch to dark mode');
   }
-  els.dialog.querySelector(".dialog-body").scrollTop = 0;
-
-  const slug = video.filename.replace(/\.md$/, "");
-  if (location.hash !== `#session=${slug}`) {
-    history.replaceState(null, "", `#session=${slug}`);
-  }
+  $('theme-toggle').addEventListener('click',()=>{
+    const current=document.documentElement.dataset.theme||'dark';
+    document.documentElement.dataset.theme=current==='dark'?'light':'dark';
+    try{localStorage.setItem('stack-glass-theme',document.documentElement.dataset.theme);}catch{}
+    update();
+  });
+  update();
 }
-
-/* ==========================================================================
-   View Switching & Events
-   ========================================================================== */
-
-function setView(viewName) {
-  state.view = viewName;
-  const isSessions = viewName === "sessions";
-  els.tabSessions.classList.toggle("is-active", isSessions);
-  els.tabSessions.setAttribute("aria-selected", String(isSessions));
-  els.tabPointers.classList.toggle("is-active", !isSessions);
-  els.tabPointers.setAttribute("aria-selected", String(!isSessions));
-  els.sessionsView.hidden = !isSessions;
-  els.pointersView.hidden = isSessions;
-  renderActiveView();
-}
-
-function renderActiveView() {
-  if (!state.data) return;
-  if (state.view === "sessions") {
-    renderSessions();
-  } else {
-    renderPointers();
-  }
-}
-
 function wireEvents() {
-  els.tabSessions.addEventListener("click", () => setView("sessions"));
-  els.tabPointers.addEventListener("click", () => setView("pointers"));
-
-  els.jumpPointersBtn.addEventListener("click", () => {
-    setView("pointers");
-    document.getElementById("workspace").scrollIntoView({ behavior: "smooth" });
-  });
-
-  document.querySelectorAll("[data-nav-view]").forEach((link) => {
-    link.addEventListener("click", (e) => {
-      e.preventDefault();
-      setView(link.dataset.navView);
-      document.getElementById("workspace").scrollIntoView({ behavior: "smooth" });
-    });
-  });
-
-  els.trackFilters.addEventListener("click", (e) => {
-    const btn = e.target.closest("[data-track]");
-    if (!btn) return;
-    state.track = btn.dataset.track;
-    els.trackFilters.querySelectorAll("[data-track]").forEach((el) => {
-      const active = el === btn;
-      el.classList.toggle("is-active", active);
-      el.setAttribute("aria-pressed", String(active));
-    });
-    renderActiveView();
-  });
-
-  els.dimensionFilters.addEventListener("click", (e) => {
-    const btn = e.target.closest("[data-dimension]");
-    if (!btn) return;
-    state.dimension = btn.dataset.dimension;
-    els.dimensionFilters.querySelectorAll("[data-dimension]").forEach((el) => {
-      const active = el === btn;
-      el.classList.toggle("is-active", active);
-      el.setAttribute("aria-pressed", String(active));
-    });
-    renderPointers();
-  });
-
-  els.searchInput.addEventListener("input", () => {
-    state.query = els.searchInput.value;
-    renderActiveView();
-  });
-
-  els.resetFiltersBtn.addEventListener("click", () => {
-    state.track = "all";
-    state.dimension = "all";
-    state.query = "";
-    els.searchInput.value = "";
-    els.trackFilters.querySelectorAll("[data-track]").forEach((el) => {
-      const active = el.dataset.track === "all";
-      el.classList.toggle("is-active", active);
-      el.setAttribute("aria-pressed", String(active));
-    });
-    els.dimensionFilters.querySelectorAll("[data-dimension]").forEach((el) => {
-      const active = el.dataset.dimension === "all";
-      el.classList.toggle("is-active", active);
-      el.setAttribute("aria-pressed", String(active));
-    });
-    renderActiveView();
-  });
-
-  els.toggleAllPointers.addEventListener("click", () => {
-    const shouldExpand = els.toggleAllPointers.getAttribute("aria-expanded") !== "true";
-    for (const d of els.pointersList.querySelectorAll(":scope > details")) {
-      d.open = shouldExpand;
-    }
-    syncExpandAllButton();
-  });
-
-  els.pointersList.addEventListener(
-    "toggle",
-    (e) => {
-      if (e.target.matches(".pointers-accordion > details")) {
-        syncExpandAllButton();
-      }
-    },
-    { capture: true }
-  );
-
-  document.addEventListener("click", (e) => {
-    const trigger = e.target.closest("[data-open-session]");
-    if (!trigger) return;
-    openSessionModal(trigger.dataset.openSession);
-  });
-
-  els.copyMdBtn.addEventListener("click", async () => {
-    const video = (state.data?.videos || []).find((v) => v.id === state.activeSessionId);
-    if (!video) return;
-    try {
-      const res = await fetch(video.markdown_path);
-      const md = await res.text();
-      await navigator.clipboard.writeText(md);
-      els.copyMdBtn.textContent = "Copied!";
-      setTimeout(() => {
-        els.copyMdBtn.textContent = "Copy Markdown";
-      }, 1800);
-    } catch {
-      els.copyMdBtn.textContent = "Copy failed";
+  document.addEventListener('click',async event=>{
+    if(!state.data)return;
+    const btn=event.target.closest('button');
+    if(!btn)return;
+    if(btn.dataset.view) { setView(btn.dataset.view);if(btn.hasAttribute('data-scroll-results'))$('workspace').scrollIntoView({block:'start'});return; }
+    if(btn.dataset.track) { state.track=btn.dataset.track;updateFilters();return; }
+    if(btn.dataset.topic) { state.topic=state.topic===btn.dataset.topic?'all':btn.dataset.topic;updateFilters();return; }
+    if(btn.hasAttribute('data-reset')){resetFilters();return;}
+    if(btn.dataset.openSharing){selectEvidence('sharing',btn.dataset.openSharing,{play:btn.hasAttribute('data-play'),focus:true});return;}
+    if(btn.dataset.openSession){selectEvidence('session',btn.dataset.openSession,{play:btn.hasAttribute('data-play'),focus:true});return;}
+    if(btn.hasAttribute('data-load-video')){state.playing=true;const v=selectedVideo(), r=selectedRow();if(v)$('inspector').querySelector('.video-frame').innerHTML=playerMarkup(v,r?seconds(r.sharing.timestamp):0);return;}
+    if(btn.hasAttribute('data-close-inspector')) {closeReader();return;}
+    if(btn.dataset.removeCompare){toggleCompare(btn.dataset.removeCompare,false);return;}
+    if(btn.hasAttribute('data-copy-md')||btn.hasAttribute('data-copy-link')){
+      try {
+        let content=location.href;
+        if(btn.hasAttribute('data-copy-link') && selectedVideo()) content=location.href.split('#')[0]+hashFor(selectedVideo(),selectedRow());
+        if(btn.hasAttribute('data-copy-md')){const v=selectedVideo();if(!v)return;const res=await fetch(markdownUrl(v));if(!res.ok)throw Error('Could not load Markdown');content=await res.text();}
+        await navigator.clipboard.writeText(content);announce('Copied to clipboard');const old=btn.textContent;btn.textContent='Copied!';setTimeout(()=>{btn.textContent=old;},1500);
+      } catch { announce('Copy failed. Use the source link instead.');btn.textContent='Copy failed'; }
     }
   });
+  document.addEventListener('change',event=>{if(event.target.matches('[data-compare]'))toggleCompare(event.target.dataset.compare,event.target.checked);});
+  $('search-input').addEventListener('input',e=>{state.query=e.target.value;updateFilters();});
+  $('track-select').addEventListener('change',e=>{state.track=e.target.value;updateFilters();});
+  $('speaker-select').addEventListener('change',e=>{state.speaker=e.target.value;updateFilters();});
+  $('dimension-select').addEventListener('change',e=>{state.dimension=e.target.value;updateFilters();});
+  $('sort-select').addEventListener('change',e=>{state.sort=e.target.value;updateFilters();});
+  $('reset-filters').addEventListener('click',()=>{if(state.view==='compare'){state.dimension='all';updateFilters();}else resetFilters();});
+  $('clear-topic').addEventListener('click',()=>{state.topic='all';updateFilters();});
+  $('clear-compare').addEventListener('click',()=>{state.compared.clear();renderComparisonBar();if(state.view==='compare')renderCompare();});
+  $('show-more').addEventListener('click',()=>{state.limit+=8;renderResults();});
+  $('reader-dialog').addEventListener('cancel',event=>{event.preventDefault();closeReader();});
+  window.addEventListener('hashchange',()=>{if(state.data)handleHash();});
 }
-
-function handleInitialHash() {
-  const hash = location.hash || "";
-  if (hash === "#pointers" || hash === "#pointers-view") {
-    setView("pointers");
-    return;
-  }
-  if (hash.startsWith("#session=")) {
-    const slug = decodeURIComponent(hash.slice("#session=".length));
-    const match = (state.data?.videos || []).find(
-      (v) => v.filename.replace(/\.md$/, "") === slug || v.id === slug || v.date === slug
-    );
-    if (match) {
-      openSessionModal(match.id);
-    }
-  }
-}
-
 async function init() {
-  setupThemeToggle();
-  setupScrollBarFallback();
-  setupDialogFallbacks();
-  wireEvents();
-
+  themeSetup();wireEvents();
   try {
-    const res = await fetch("data/summaries.json");
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    state.data = await res.json();
-    renderStats();
-    renderActiveView();
-    handleInitialHash();
-  } catch (err) {
-    els.resultStatus.textContent = "Failed to load summaries data.";
-    els.sessionsGrid.innerHTML = `<div class="empty-state"><h2>Could not load summaries</h2><p>${escapeHtml(err.message)}</p></div>`;
+    const res=await fetch('data/summaries.json');if(!res.ok)throw Error('HTTP '+res.status);
+    state.data=await res.json();
+    state.rows=state.data.videos.flatMap(video=>(video.sharings||[]).map((sharing,index)=>({video,sharing,index,key:rowKey(video,index),topics:tagsFor(sharing)})));
+    renderMetrics();renderTopics();handleHash();
+  } catch(error) {
+    $('result-status').textContent='Could not load the archive.';
+    $('results').innerHTML='<div class="empty-state"><h3>Unable to load summaries</h3><p>'+esc(error.message)+'</p><a href="summaries/compiled-pointers.md">Read the Markdown archive</a></div>';
   }
 }
-
 init();
