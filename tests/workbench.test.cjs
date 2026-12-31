@@ -12,7 +12,7 @@ const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
 
 function harness() {
   const elements=new Map();
-  const create=()=>({innerHTML:'',textContent:'',hidden:false,value:'',dataset:{},classList:{add(){},remove(){},toggle(){}},setAttribute(){},querySelector(){return null},querySelectorAll(){return []},focus(){},scrollIntoView(){},addEventListener(){}});
+  const create=()=>({innerHTML:'',textContent:'',hidden:false,open:false,showModal(){this.open=true;},close(){this.open=false;},value:'',dataset:{},classList:{add(){},remove(){},toggle(){}},setAttribute(){},querySelector(){return null},querySelectorAll(){return []},focus(){},scrollIntoView(){},addEventListener(){}});
   for(const match of html.matchAll(/\bid="([^"]+)"/g)) elements.set(match[1],create());
   // The browser runtime is not invoked. A small shell records the emitted HTML.
   elements.get('comparison-toolbar').querySelector=()=>create();
@@ -23,7 +23,7 @@ function harness() {
   const code=source.replace(/\ninit\(\);\s*$/,'')+`
 state.data=archive;
 state.rows=archive.videos.flatMap(video=>(video.sharings||[]).map((sharing,index)=>({video,sharing,index,key:rowKey(video,index),topics:tagsFor(sharing)})));
-globalThis.api={state,TOPICS,DIMENSIONS,filteredRows,filteredSessions,renderMetrics,renderTopics,renderResults,renderView,renderInspector,renderCompare,renderDims,selectEvidence,handleHash,toggleCompare,hashFor,playerMarkup,watchUrl,seconds,findVideo,findRow,esc,markdownUrl,badge};
+globalThis.api={state,TOPICS,DIMENSIONS,setView,closeReader,filteredRows,filteredSessions,renderMetrics,renderTopics,renderResults,renderView,renderInspector,renderCompare,renderDims,selectEvidence,handleHash,toggleCompare,hashFor,playerMarkup,watchUrl,seconds,findVideo,findRow,esc,markdownUrl,badge};
 `;
   vm.runInContext(code,ctx);
   return {api:ctx.api,elements,location};
@@ -59,6 +59,7 @@ test('topic matching is transparent and works across multiple tracks',()=>{
 test('track, speaker, topic, dimension and query compose; no-results and reset',()=>{
   const {api,elements}=harness();
   const s=api.state;
+  s.view='explore';s.limit=8;
   s.track='Engineering';s.topic='platform';s.query='Airlift';s.dimension='solution';
   assert.ok(api.filteredRows().some(r=>r.key==='MCyyEAsASFM:1'));
   assert.ok(api.filteredRows().every(r=>r.video.track==='Engineering'&&r.topics.includes('platform')));
@@ -82,7 +83,7 @@ test('archive metrics and session-level search are based on the source data',()=
   assert.equal(elements.get('stat-hours').textContent,'15.0h');
   api.state.view='sessions';api.state.query='Singpass';
   assert.ok(api.filteredSessions().some(v=>v.id==='QvkF1fyToP4'));
-  api.renderResults();assert.match(elements.get('results').innerHTML,/Open session/);
+  api.renderResults();assert.match(elements.get('results').innerHTML,/Read session report/);
 });
 test('deep links distinguish same-day meetups and select exact sharing',()=>{
   const {api,elements,location}=harness();
@@ -94,6 +95,7 @@ test('deep links distinguish same-day meetups and select exact sharing',()=>{
   api.handleHash();
   assert.equal(api.state.selected.key,r.key);
   assert.match(elements.get('inspector').innerHTML,/Airlift/);
+  assert.equal(elements.get('reader-dialog').open,true);
   assert.match(elements.get('inspector').innerHTML,/Starts at 0:18:53/);
   assert.match(elements.get('inspector').innerHTML,/Challenge to Solve/);
   assert.match(elements.get('inspector').innerHTML,/Lessons Learnt/);
@@ -132,4 +134,41 @@ test('untrusted text is escaped and unsupported paths are not used',()=>{
   assert.equal(api.esc('<img onerror="x">'),'&lt;img onerror=&quot;x&quot;&gt;');
   assert.equal(api.markdownUrl({markdown_path:'javascript:alert(1)'}),'summaries/compiled-pointers.md');
   assert.match(api.watchUrl(api.findVideo('MCyyEAsASFM'),1133),/^https:\/\/www\.youtube\.com\/watch\?v=MCyyEAsASFM&t=1133s$/);
+});
+
+test('editorial archive defaults to all sessions and preserves both reader paths',()=>{
+  const {api,elements,location}=harness();
+  api.handleHash();
+  assert.equal(api.state.view,'sessions');
+  assert.equal(api.state.limit,12);
+  assert.match(elements.get('result-status').textContent,/10 of 10 sessions/);
+  assert.equal((elements.get('results').innerHTML.match(/class="evidence-card session-card"/g)||[]).length,10);
+  assert.match(elements.get('results').innerHTML,/Cybersecurity meetup/);
+  api.selectEvidence('session','MCyyEAsASFM',{focus:true});
+  assert.equal(elements.get('reader-dialog').open,true);
+  assert.match(elements.get('inspector').innerHTML,/Executive summary/);
+  assert.match(elements.get('inspector').innerHTML,/Overall session takeaways/);
+  assert.match(elements.get('inspector').innerHTML,/Session chapters/);
+  api.selectEvidence('sharing','MCyyEAsASFM:1',{focus:true});
+  assert.equal(api.state.view,'sessions');
+  assert.match(elements.get('inspector').innerHTML,/Challenge to Solve/);
+  assert.match(elements.get('inspector').innerHTML,/Key Pointers/);
+  api.closeReader();
+  assert.equal(elements.get('reader-dialog').open,false);
+  assert.equal(api.state.selected,null);
+  assert.equal(location.hash,'#sessions');
+  api.setView('explore');
+  assert.equal(elements.get('topic-section').hidden,false);
+  assert.match(elements.get('results').innerHTML,/pointer-details/);
+  api.setView('sessions');
+  assert.equal(elements.get('topic-section').hidden,true);
+});
+test('full sharing reader keeps all reporting dimensions even with a narrow pointer filter',()=>{
+  const {api,elements}=harness();
+  api.state.dimension='solution';
+  api.selectEvidence('sharing','MCyyEAsASFM:1');
+  const report=elements.get('inspector').innerHTML;
+  for(const d of api.DIMENSIONS)assert.match(report,new RegExp(d.label));
+  assert.match(report,/reader-video/);
+  assert.match(report,/reader-report/);
 });

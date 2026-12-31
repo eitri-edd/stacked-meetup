@@ -4,13 +4,13 @@ Practitioner-grade summaries and compiled key pointers (**Challenge to Solve**, 
 
 **Live GitHub Pages site:** https://eitri-edd.github.io/stacked-meetup/
 
-## Insights Workbench
+## STACK Glass — development theme
 
-The web interface uses the STACK Intelligence workbench theme: a forest-green workspace navigation, compact archive metrics, recurring topic discovery, and an evidence inspector.
+The development preview retains the production compendium’s editorial layout: a top navigation bar, atmospheric glass hero and archive overview, responsive video-card grid, compiled key pointers, and a full-screen report reader. The frosted dark-blue theme has an independent light mode. The preview is published at [`/dev/`](https://eitri-edd.github.io/stacked-meetup/dev/); the original production theme remains at the root.
 
-- **Insights explorer:** filter individual sharings by track, keyword-matched topic, speaker, reporting dimension, and text search. Topic cards count matching sharings across the archive; a sharing can match more than one topic. Topic rules are transparent, heuristic keyword patterns in `app.js`, not new AI-generated conclusions.
+- **Compiled key pointers:** filter individual sharings by track, keyword-matched topic, speaker, reporting dimension, and text search. Topic cards count matching sharings across the archive; a sharing can match more than one topic. Topic rules are transparent, heuristic keyword patterns in `app.js`, not new AI-generated conclusions.
 - **Session archive:** browse original recordings, executive summaries, overall takeaways and speaker chapters. Every individual sharing exposes its original four reporting dimensions and source Markdown.
-- **Evidence inspector:** watch the original YouTube recording at the sharing timestamp using the privacy-enhanced player (loaded only when requested). Select chapters to read their report; an already-playing recording seeks to the newly selected chapter. The external timestamped YouTube link is always available if embedding is blocked.
+- **Full-screen report reader:** watch the original YouTube recording at the sharing timestamp using the privacy-enhanced player (loaded only when requested). The video and chapter list sit alongside the complete report on desktop and above it on mobile. Select chapters to read their report; an already-playing recording seeks to the newly selected chapter. The external timestamped YouTube link is always available if embedding is blocked.
 - **Compare insights:** select up to three sharings and compare their original Challenge to Solve, Solution, Lessons Learnt and Key Pointers side by side. This preserves source attribution rather than inventing a cross-session synthesis.
 - **Direct links:** existing `#session=2026-08-18` URLs remain supported. A sharing can be linked with `#session=2026-08-18&sharing=1` (zero-based sharing index); both same-date July sessions retain their distinct filenames.
 - Responsive layout, keyboard-accessible controls and light/dark mode. The site remains static, with no additional runtime dependency or changes to the summary generation pipeline.
@@ -26,7 +26,7 @@ node --check app.js
 node --test tests/workbench.test.cjs
 ```
 
-The dependency-free Node tests check archive coverage, topic rules, filters, pagination, deep links, generated timestamped video markup, comparisons and HTML escaping. They do not replace interactive browser/layout or live YouTube playback testing.
+The dependency-free Node tests check archive coverage, topic rules, filters, pagination, default editorial archive, modal reader navigation, deep links, generated timestamped video markup, comparisons and HTML escaping. They do not replace interactive browser/layout or live YouTube playback testing.
 
 ## Archive Contents
 

@@ -1,4 +1,4 @@
-/* STACK Intelligence — client-side evidence workbench.
+/* STACK Glass — session archive and evidence reader.
    The source JSON and Markdown reports remain unchanged. */
 const $ = id => document.getElementById(id);
 const TRACKS = ['AI', 'Data', 'Engineering', 'Cybersecurity'];
@@ -15,7 +15,7 @@ const TOPICS = [
   {id:'data', label:'Trusted data', detail:'Context, standards & quality', icon:'<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 4 16 4 16 0V5M4 12c0 4 16 4 16 0"/>', patterns:[/data (?:quality|standard|governance|lineage|contract|engineering|catalog|integrity|trust|mesh|product|pipeline)/i,/context layer/i,/metadata/i,/semantic (?:layer|model|standard)/i,/trusted data/i,/data-centric/i]},
   {id:'productivity', label:'Developer productivity', detail:'AI-native development & delivery', icon:'<path d="M3 5h18M3 12h18M3 19h18"/><circle cx="8" cy="5" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="10" cy="19" r="2"/>', patterns:[/developer productivity/i,/coding agent/i,/agentic (?:coding|development)/i,/software factor/i,/outer[- ]loop/i,/inner[- ]loop/i,/software development life cycle/i,/\bSDLC\b/i,/developer experience/i,/claude code/i,/CI\/CD/i,/\bAirlift\b/i,/\bIter\b/i]}
 ];
-const state = {data:null, rows:[], view:'explore', track:'all', topic:'all', speaker:'all', dimension:'all', query:'', sort:'newest', limit:8, selected:null, compared:new Set(), playing:false};
+const state = {data:null, rows:[], view:'sessions', track:'all', topic:'all', speaker:'all', dimension:'all', query:'', sort:'newest', limit:12, selected:null, compared:new Set(), playing:false};
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const trackClass = track => 'track-' + String(track).toLowerCase().replace(/[^a-z]/g,'');
 const slug = v => String(v.filename).replace(/\.md$/,'');
@@ -26,7 +26,7 @@ const videoId = v => /^[A-Za-z0-9_-]{11}$/.test(v.id) ? v.id : '';
 const watchUrl = (v,t=0) => 'https://www.youtube.com/watch?v='+encodeURIComponent(videoId(v))+(t?'&t='+t+'s':'');
 const thumbnailUrl = v => 'https://i.ytimg.com/vi/'+encodeURIComponent(videoId(v))+'/hqdefault.jpg';
 const markdownUrl = v => /^summaries\/[\w-]+\.md$/.test(v.markdown_path) ? v.markdown_path : 'summaries/compiled-pointers.md';
-const displayTitle = v => v.title.replace(/^STACK Meetup\s*\[[^\]]+\]\s*[:–-]?\s*/i,'');
+const displayTitle = v => {const title=v.title.replace(/^STACK Meetup\s*\[[^\]]+\]\s*[:–-]?\s*/i,'');return /^[A-Za-z]{3,9}\s+\d{4}$/.test(title)?v.track+' meetup — '+title:title;};
 const findVideo = id => state.data?.videos.find(v => v.id===id || slug(v)===id || v.date===id);
 const findRow = key => state.rows.find(r=>r.key===key);
 const selectedRow = () => state.selected?.kind==='sharing' ? findRow(state.selected.key) : null;
@@ -34,7 +34,7 @@ const selectedVideo = () => selectedRow()?.video || (state.selected?.kind==='ses
 const topicById = id => TOPICS.find(t=>t.id===id);
 const allText = sh => [sh.title,sh.speaker,sh.summary,...DIMENSIONS.flatMap(d=>sh[d.key]||[])].join(' ');
 const tagsFor = sh => TOPICS.filter(t=>t.patterns.some(p=>p.test(allText(sh)))).map(t=>t.id);
-const headerFor = {explore:['Insights explorer','Insights workbench','Explore practitioner findings, compare solutions and trace each insight to its original video.'],sessions:['Session archive','Session archive','Browse full meetup recordings, executive summaries and speaker chapters.'],compare:['Compare insights','Compare insights','Read selected speaker sharings side by side, using the original report evidence.']};
+const headerFor = {sessions:true,explore:true,compare:true};
 const hashFor = (v,r=null) => '#session='+encodeURIComponent(slug(v))+(r?'&sharing='+r.index:'');
 function announce(message) { $('announcer').textContent=message; }
 function setHash(hash,replace=false) { if(location.hash!==hash) history[replace?'replaceState':'pushState'](null,'',hash); }
@@ -44,7 +44,7 @@ function topicTag(id) { const t=topicById(id); return t?'<span class="topic-tag 
 function image(v, extra='') { return '<img src="'+thumbnailUrl(v)+'" alt="" width="480" height="270" loading="lazy" decoding="async" '+extra+'>'; }
 function thumb(v,label,attrs,title) { return '<button type="button" class="thumbnail" '+attrs+' aria-label="'+esc(title)+'">'+image(v)+'<span class="thumb-play" aria-hidden="true">▶</span><span class="thumbnail-label">'+esc(label)+'</span></button>'; }
 function listItems(items) { return items?.length ? '<ul>'+items.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>' : '<p>No pointers recorded for this dimension.</p>'; }
-function renderDims(sh) { const dims=state.dimension==='all' ? DIMENSIONS : DIMENSIONS.filter(d=>d.key===state.dimension); return '<div class="dimension-stack">'+dims.map(d=>'<section class="dimension-section '+d.cls+'"><h3>'+d.label+'</h3>'+listItems(sh[d.key])+'</section>').join('')+'</div>'; }
+function renderDims(sh, focus=state.dimension) { const dims=focus==='all' ? DIMENSIONS : DIMENSIONS.filter(d=>d.key===focus); return '<div class="dimension-stack">'+dims.map(d=>'<section class="dimension-section '+d.cls+'"><h3>'+d.label+'</h3>'+listItems(sh[d.key])+'</section>').join('')+'</div>'; }
 function renderMetrics() {
   const data=state.data, counts=TRACKS.map(t=>[t,data.videos.filter(v=>v.track===t).length]), max=Math.max(1,...counts.map(x=>x[1]));
   $('stat-videos').textContent=data.videos.length;
@@ -110,8 +110,10 @@ function renderResults() {
   const isSessions=state.view==='sessions', all=isSessions?filteredSessions():filteredRows();
   const total=isSessions?state.data.videos.length:state.rows.length;
   const topic=topicById(state.topic);
-  $('results-title').textContent=isSessions?'Meetup sessions':topic?topic.label:'Speaker sharings';
+  $('results-title').textContent=isSessions?'Meetup sessions':topic?topic.label:'Compiled speaker sharings';
   $('result-status').textContent=all.length+' of '+total+(isSessions?' sessions':' sharings')+(topic?' · '+topic.label:'');
+  $('results').classList.toggle('session-grid',isSessions);
+  $('results').classList.toggle('pointer-list',!isSessions);
   $('results').innerHTML=all.length?all.slice(0,state.limit).map(isSessions?sessionCard:sharingCard).join(''):
     '<div class="empty-state"><h3>No matching results</h3><p>Try a different search or reset your filters.</p><button class="button secondary" type="button" data-reset>Reset filters</button></div>';
   $('show-more').hidden=all.length<=state.limit;
@@ -119,16 +121,33 @@ function renderResults() {
   renderComparisonBar();
 }
 function sharingCard(row) {
-  const {video:v, sharing:sh,key}=row, selected=state.selected?.kind==='sharing'&&state.selected.key===key;
+  const {video:v, sharing:sh,key}=row;
   const d=DIMENSIONS.find(d=>d.key===state.dimension);
   const preview=d?(sh[d.key]||[])[0]||sh.summary:sh.summary;
   const attrs='data-open-sharing="'+esc(key)+'"';
-  return '<article class="evidence-card'+(selected?' is-selected':'')+'">'+thumb(v,sh.timestamp,attrs+' data-play','Watch '+sh.title)+'<div class="card-content"><div class="card-meta">'+badge(v)+'<span>'+esc(readableDate(v.date))+'</span></div><button type="button" class="card-title" '+attrs+' aria-pressed="'+selected+'">'+esc(sh.title)+'</button><p class="card-speaker">'+esc(sh.speaker)+'</p><p class="card-summary">'+(d?'<strong>'+d.label+': </strong>':'')+esc(preview)+'</p><div class="card-actions"><button class="text-button" type="button" '+attrs+'>Read evidence →</button><label class="compare-check"><input type="checkbox" aria-label="'+esc('Compare '+sh.title)+'" data-compare="'+esc(key)+'" '+(state.compared.has(key)?'checked':'')+'>Compare</label></div></div></article>';
+  return '<article class="evidence-card pointer-card">'+
+    thumb(v,sh.timestamp,attrs+' data-play','Watch '+sh.title)+
+    '<div class="card-content"><div class="card-meta">'+badge(v)+'<span>'+esc(readableDate(v.date))+' · '+esc(sh.timestamp)+'</span></div>'+
+    '<button type="button" class="card-title" '+attrs+'>'+esc(sh.title)+'</button>'+
+    '<p class="card-speaker">'+esc(sh.speaker)+'</p><p class="card-summary">'+(d?'<strong>'+d.label+': </strong>':'')+esc(preview)+'</p>'+
+    '<div class="card-actions"><button class="button secondary" type="button" '+attrs+'>Read full sharing ↗</button>'+
+    '<label class="compare-check"><input type="checkbox" aria-label="'+esc('Compare '+sh.title)+'" data-compare="'+esc(key)+'" '+(state.compared.has(key)?'checked':'')+'>Compare</label>'+
+    '<a class="text-button" href="'+esc(watchUrl(v,seconds(sh.timestamp)))+'" target="_blank" rel="noopener noreferrer">YouTube ↗</a></div></div>'+
+    '<details class="pointer-details"><summary>View '+(d?d.label:'all four reporting dimensions')+'</summary>'+renderDims(sh)+'</details></article>';
 }
 function sessionCard(v) {
-  const selected=state.selected?.kind==='session'&&state.selected.key===v.id;
   const attrs='data-open-session="'+esc(v.id)+'"';
-  return '<article class="evidence-card'+(selected?' is-selected':'')+'">'+thumb(v,v.duration,attrs+' data-play','Watch '+displayTitle(v))+'<div class="card-content"><div class="card-meta">'+badge(v)+'<span>'+esc(readableDate(v.date))+' · '+v.sharings.length+' sharings</span></div><button type="button" class="card-title" '+attrs+' aria-pressed="'+selected+'">'+esc(displayTitle(v))+'</button><p class="card-summary">'+esc(v.executive_summary)+'</p><div class="card-actions"><button class="text-button" type="button" '+attrs+'>Open session →</button><a class="text-button" href="'+esc(markdownUrl(v))+'">Markdown ↗</a></div></div></article>';
+  const chapters=v.sharings.slice(0,3);
+  const more=v.sharings.length-chapters.length;
+  return '<article class="evidence-card session-card">'+thumb(v,v.duration,attrs+' data-play','Watch '+displayTitle(v))+
+    '<div class="card-content"><div class="card-meta">'+badge(v)+'<span>'+esc(readableDate(v.date))+'</span></div>'+
+    '<button type="button" class="card-title" '+attrs+'>'+esc(displayTitle(v))+'</button>'+
+    '<p class="card-summary">'+esc(v.executive_summary)+'</p>'+
+    '<div class="card-themes">'+(v.key_themes||[]).slice(0,3).map(t=>'<span>'+esc(t)+'</span>').join('')+'</div>'+
+    '<div class="sharing-preview"><strong>'+v.sharings.length+' speaker sharings</strong><ol>'+chapters.map(sh=>'<li>'+esc(sh.title)+'</li>').join('')+'</ol>'+
+    (more?'<small>+'+more+' more in the full report</small>':'')+'</div>'+
+    '<div class="card-actions"><button type="button" class="button primary" '+attrs+'>Read session report <span aria-hidden="true">↗</span></button>'+
+    '<a class="text-button" href="'+esc(markdownUrl(v))+'">Markdown ↗</a></div></div></article>';
 }
 function playerMarkup(v,t) {
   const id=videoId(v);
@@ -138,34 +157,55 @@ function playerMarkup(v,t) {
 }
 function renderInspector() {
   const v=selectedVideo(), r=selectedRow(), el=$('inspector');
-  if(!v) { el.classList.remove('has-selection');el.innerHTML='<div class="inspector-empty"><h2 id="inspector-title">Evidence inspector</h2><p>Select a sharing to read its complete report and watch the source video.</p></div>';state.playing=false;return; }
+  if(!v) { el.innerHTML='<h2 id="inspector-title" class="sr-only">Session report</h2>';state.playing=false;return; }
   const sh=r?.sharing,t=sh?seconds(sh.timestamp):0;
-  const chaptersOpen=!!el.querySelector('.chapter-panel[open]');
-  el.classList.add('has-selection');
-  el.innerHTML='<header class="inspector-header"><div class="inspector-kicker"><span>Evidence inspector · '+(sh?'Sharing':'Session')+'</span><button type="button" class="text-button inspector-close" data-close-inspector>Back to results ↑</button></div><div class="card-meta">'+badge(v)+'<span>'+esc(readableDate(v.date))+'</span></div><h2 id="inspector-title" tabindex="-1">'+esc(sh?sh.title:displayTitle(v))+'</h2><p class="card-speaker">'+esc(sh?sh.speaker:v.sharings.length+' speaker sharings · '+v.duration)+'</p></header>'+
-  '<div class="video-panel"><div class="video-frame">'+playerMarkup(v,t)+'</div><div class="video-meta"><span>'+(sh?'Starts at '+esc(sh.timestamp):'Full session · '+esc(v.duration))+'</span><a href="'+watchUrl(v,t)+'" target="_blank" rel="noopener noreferrer">Open in YouTube ↗</a></div></div>'+
-  '<details class="chapter-panel" '+(!sh||chaptersOpen?'open':'')+'><summary>Session chapters ('+v.sharings.length+')</summary><div class="chapter-list">'+v.sharings.map((s,i)=>'<button class="chapter" type="button" data-open-sharing="'+esc(rowKey(v,i))+'" aria-current="'+(r?.index===i)+'"><time>'+esc(s.timestamp)+'</time><span>'+esc(s.title)+'</span></button>').join('')+'</div></details>'+
-  '<div class="inspector-body"><p class="source-line">Source: '+esc(v.title)+(sh?' · '+esc(sh.timestamp):'')+'</p>'+
-  (sh?'<h3>Sharing summary</h3><p>'+esc(sh.summary)+'</p>'+(r.topics.length?'<div class="topic-tags" aria-label="Matched topics">'+r.topics.map(topicTag).join('')+'</div>':'')+renderDims(sh):
-    '<h3>Executive summary</h3><p>'+esc(v.executive_summary)+'</p><div class="topic-tags">'+(v.key_themes||[]).map(t=>'<span class="track-badge">'+esc(t)+'</span>').join('')+'</div><h3>Overall session takeaways</h3><div class="takeaways">'+listItems(v.overall_takeaways)+'</div><div class="dimension-stack">'+v.sharings.map((s,i)=>'<section class="dimension-section dim-pointers"><h3>'+esc(s.title)+'</h3><p>'+esc(s.speaker)+' · '+esc(s.timestamp)+'</p><p>'+esc(s.summary)+'</p><button type="button" class="text-button" data-open-sharing="'+esc(rowKey(v,i))+'">Read all four dimensions →</button></section>').join('')+'</div>')+
-  '<div class="inspector-actions">'+(sh?'<button class="button secondary" type="button" data-open-session="'+esc(v.id)+'">Full session</button>':'')+'<a class="button secondary" href="'+esc(markdownUrl(v))+'">View Markdown ↗</a><button class="button secondary" type="button" data-copy-md>Copy Markdown</button><button class="button secondary" type="button" data-copy-link>Copy link</button></div></div>';
+  const title=sh?sh.title:v.title;
+  const report=sh?
+    '<section class="inspector-body"><p class="source-line">Source: '+esc(v.title)+' · '+esc(sh.timestamp)+'</p><h3>Sharing summary</h3><p>'+esc(sh.summary)+'</p>'+
+      (r.topics.length?'<div class="topic-tags" aria-label="Matched topics">'+r.topics.map(topicTag).join('')+'</div>':'')+'</section>'+renderDims(sh,'all'):
+    '<section class="inspector-body"><h3>Executive summary</h3><p>'+esc(v.executive_summary)+'</p><div class="topic-tags">'+(v.key_themes||[]).map(t=>'<span class="track-badge">'+esc(t)+'</span>').join('')+'</div></section>'+
+    '<section class="inspector-body"><h3>Overall session takeaways</h3><div class="takeaways">'+listItems(v.overall_takeaways)+'</div></section>'+
+    '<h3 class="reader-section-title">Session sharings &amp; key pointers</h3>'+
+    v.sharings.map((s,i)=>'<article class="reader-sharing"><div class="card-meta"><span>'+esc(s.timestamp)+'</span> · <span>'+esc(s.speaker)+'</span></div><h3>'+esc(s.title)+'</h3><p>'+esc(s.summary)+'</p><button type="button" class="text-button" data-open-sharing="'+esc(rowKey(v,i))+'">Open sharing &amp; video →</button><details class="reader-inline"><summary>Read all four dimensions</summary>'+renderDims(s,'all')+'</details></article>').join('');
+  el.innerHTML='<header class="reader-top"><div class="reader-top-inner"><button type="button" class="button secondary reader-back" data-close-inspector><span aria-hidden="true">←</span> Back to archive</button>'+
+    '<div class="reader-top-actions"><a class="button secondary" href="'+esc(markdownUrl(v))+'">Markdown ↗</a><button class="button secondary" type="button" data-copy-md>Copy Markdown</button><button class="button secondary" type="button" data-copy-link>Copy link</button><a class="button primary" href="'+watchUrl(v,t)+'" target="_blank" rel="noopener noreferrer">YouTube ↗</a></div></div></header>'+
+    '<div class="reader-scroll"><div class="reader-inner"><header class="reader-title"><div class="card-meta">'+badge(v)+'<span>'+esc(readableDate(v.date))+' · '+esc(sh?sh.timestamp:v.duration)+'</span></div>'+
+    '<h2 id="inspector-title" tabindex="-1">'+esc(title)+'</h2><p class="card-speaker">'+esc(sh?sh.speaker:v.sharings.length+' speaker sharings · '+v.duration)+'</p></header>'+
+    '<div class="reader-layout"><div class="reader-report">'+report+
+    '<div class="inspector-actions">'+(sh?'<button class="button secondary" type="button" data-open-session="'+esc(v.id)+'">Full session overview</button>':'')+'<a class="button secondary" href="'+esc(markdownUrl(v))+'">Read source Markdown ↗</a></div></div>'+
+    '<aside class="reader-video" aria-label="Source video and chapters"><section class="video-panel"><div class="video-heading"><span>Source video</span><span>'+esc(sh?sh.timestamp:v.duration)+'</span></div>'+
+    '<div class="video-frame">'+playerMarkup(v,t)+'</div><div class="video-meta"><span>'+(sh?'Starts at '+esc(sh.timestamp):'Full session · '+esc(v.duration))+'</span><a href="'+watchUrl(v,t)+'" target="_blank" rel="noopener noreferrer">Open in YouTube ↗</a></div></section>'+
+    '<section class="chapter-panel"><h3>Session chapters ('+v.sharings.length+')</h3><div class="chapter-list">'+v.sharings.map((s,i)=>'<button class="chapter" type="button" data-open-sharing="'+esc(rowKey(v,i))+'" '+(r?.index===i?'aria-current="true"':'')+'><time>'+esc(s.timestamp)+'</time><span>'+esc(s.title)+'</span></button>').join('')+'</div></section></aside></div></div></div>';
 }
 function stopPlayback() { state.playing=false;$('inspector').querySelector('iframe')?.remove(); }
+function hideReader() {
+  const dialog=$('reader-dialog');
+  if(dialog.open)dialog.close();
+}
 function revealInspector() {
-  if(matchMedia('(max-width:900px)').matches) $('inspector').scrollIntoView({block:'start',behavior:'auto'});
-  else $('inspector').scrollTop=0;
+  const dialog=$('reader-dialog');
+  if(!dialog.open)dialog.showModal();
+  const scroll=$('inspector').querySelector('.reader-scroll');
+  if(scroll)scroll.scrollTop=0;
   $('inspector-title')?.focus({preventScroll:true});
+}
+function closeReader() {
+  const selection=state.selected;
+  stopPlayback();hideReader();state.selected=null;setHash('#'+state.view,true);
+  renderInspector();
+  const trigger=selection&&[...document.querySelectorAll(selection.kind==='sharing'?'[data-open-sharing]':'[data-open-session]')].find(el=>
+    (selection.kind==='sharing'?el.dataset.openSharing:el.dataset.openSession)===selection.key);
+  (trigger||$('search-input')).focus({preventScroll:true});
 }
 function selectEvidence(kind,key,{play=false,history=true,focus=false}={}) {
   const r=kind==='sharing'?findRow(key):null,v=r?.video||(kind==='session'?findVideo(key):null);
   if(!v) return;
   const wasPlaying=state.playing && selectedVideo()?.id===v.id;
   state.selected={kind,key:kind==='sharing'?r.key:v.id};
-  // A chapter selection follows an already-playing video; otherwise require explicit play.
+  // A chapter follows an already-playing video. Other recordings require explicit play.
   state.playing=play||(kind==='sharing'&&wasPlaying);
   if(history) setHash(hashFor(v,r));
-  if(state.view==='compare') { state.view='explore';renderView(); }
-  else { renderResults();renderInspector(); }
+  renderInspector();
   if(focus) revealInspector();
 }
 function renderCompare() {
@@ -184,41 +224,28 @@ function renderCompare() {
     dims.map(d=>makeRow(d.label,rows.map(r=>cell(listItems(r.sharing[d.key]))),d.cls)).join('')+'</div></div>';
 }
 function renderView() {
-  const [breadcrumb,title,description]=headerFor[state.view];
-  $('breadcrumb-view').textContent=breadcrumb;$('page-title').textContent=title;$('page-description').textContent=description;
   document.querySelectorAll('.view-nav [data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===state.view)));
-  $('topic-section').hidden=state.view==='compare';
+  $('topic-section').hidden=state.view!=='explore';
   $('filter-bar').classList.toggle('compare-mode',state.view==='compare');
   $('workbench').hidden=state.view==='compare';
   $('compare-view').hidden=state.view!=='compare';
   renderFilters();renderComparisonBar();
-  if(state.view==='compare') renderCompare();else {renderResults();renderInspector();}
+  if(state.view==='compare') renderCompare();else renderResults();
+  renderInspector();
 }
 function setView(view,{hash=true}={}) {
-  if(!headerFor[view]) return;
-  stopPlayback();state.view=view;state.selected=null;state.limit=8;
+  if(!Object.hasOwn(headerFor,view)) return;
+  stopPlayback();hideReader();state.view=view;state.selected=null;state.limit=view==='sessions'?12:8;
+  if(view==='sessions')state.topic='all';
   if(hash)setHash('#'+view);
   renderView();
 }
-function updateFilters({dimensionOnly=false}={}) {
-  state.limit=8;renderFilters();
+function updateFilters() {
+  state.limit=state.view==='sessions'?12:8;renderFilters();
   if(state.view==='compare') {renderCompare();return;}
-  // Selection must stay consistent with filters, except directly linked evidence
-  // and session chapters can be opened intentionally irrespective of the filter.
-  const r=selectedRow(), v=selectedVideo();
-  if((r&&!filteredRows().some(x=>x.key===r.key))||(v&&!r&&!filteredSessions().some(x=>x.id===v.id))) {
-    stopPlayback();state.selected=null;setHash('#'+state.view,true);
-  }
   renderResults();
-  if(!state.selected) renderInspector();
-  else if(dimensionOnly && r) {
-    // Update only the reporting sections so the current video is not reloaded.
-    const stack=$('inspector').querySelector('.dimension-stack');
-    if(stack) stack.outerHTML=renderDims(r.sharing);
-    else renderInspector();
-  }
 }
-function resetFilters() { Object.assign(state,{track:'all',topic:'all',speaker:'all',dimension:'all',query:'',sort:'newest'});updateFilters({dimensionOnly:true}); }
+function resetFilters() { Object.assign(state,{track:'all',topic:'all',speaker:'all',dimension:'all',query:'',sort:'newest'});updateFilters(); }
 function toggleCompare(key,checked) {
   if(!findRow(key))return;
   if(checked&&state.compared.size<3)state.compared.add(key);else if(!checked)state.compared.delete(key);
@@ -236,44 +263,42 @@ function handleHash() {
       else state.selected={kind:'session',key:v.id};
       // Render enough results to keep deep-linked items visible when unfiltered.
       const selectedIndex=state.view==='explore'?filteredRows().findIndex(r=>r.key===state.selected.key):filteredSessions().findIndex(x=>x.id===v.id);
-      state.limit=Math.max(8,selectedIndex+1);
+      state.limit=Math.max(state.view==='sessions'?12:8,selectedIndex+1);
       renderView();
       if(state.selected) revealInspector();
       return;
     }
   }
-  const view=raw==='pointers'||raw==='pointers-view'?'explore':raw==='sessions-view'?'sessions':headerFor[raw]?raw:'explore';
+  const view=raw==='pointers'||raw==='pointers-view'?'explore':raw==='sessions-view'?'sessions':Object.hasOwn(headerFor,raw)?raw:'sessions';
   setView(view,{hash:false});
 }
 function themeSetup() {
   function update() {
-    const dark=document.documentElement.dataset.theme?document.documentElement.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
+    const dark=document.documentElement.dataset.theme!=='light';
     $('theme-label').textContent=dark?'Light mode':'Dark mode';
     $('theme-toggle').setAttribute('aria-label',dark?'Switch to light mode':'Switch to dark mode');
   }
   $('theme-toggle').addEventListener('click',()=>{
-    const current=document.documentElement.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
+    const current=document.documentElement.dataset.theme||'dark';
     document.documentElement.dataset.theme=current==='dark'?'light':'dark';
-    try{localStorage.setItem('color-scheme',document.documentElement.dataset.theme);}catch{}
+    try{localStorage.setItem('stack-glass-theme',document.documentElement.dataset.theme);}catch{}
     update();
   });
-  matchMedia('(prefers-color-scheme: dark)').addEventListener('change',update);update();
+  update();
 }
 function wireEvents() {
   document.addEventListener('click',async event=>{
     if(!state.data)return;
     const btn=event.target.closest('button');
     if(!btn)return;
-    if(btn.dataset.view) { setView(btn.dataset.view);return; }
+    if(btn.dataset.view) { setView(btn.dataset.view);if(btn.hasAttribute('data-scroll-results'))$('workspace').scrollIntoView({block:'start'});return; }
     if(btn.dataset.track) { state.track=btn.dataset.track;updateFilters();return; }
     if(btn.dataset.topic) { state.topic=state.topic===btn.dataset.topic?'all':btn.dataset.topic;updateFilters();return; }
     if(btn.hasAttribute('data-reset')){resetFilters();return;}
     if(btn.dataset.openSharing){selectEvidence('sharing',btn.dataset.openSharing,{play:btn.hasAttribute('data-play'),focus:true});return;}
     if(btn.dataset.openSession){selectEvidence('session',btn.dataset.openSession,{play:btn.hasAttribute('data-play'),focus:true});return;}
     if(btn.hasAttribute('data-load-video')){state.playing=true;const v=selectedVideo(), r=selectedRow();if(v)$('inspector').querySelector('.video-frame').innerHTML=playerMarkup(v,r?seconds(r.sharing.timestamp):0);return;}
-    if(btn.hasAttribute('data-close-inspector')) {
-      stopPlayback();state.selected=null;setHash('#'+state.view);renderResults();renderInspector();$('results-title').scrollIntoView({block:'start'});$('search-input').focus({preventScroll:true});return;
-    }
+    if(btn.hasAttribute('data-close-inspector')) {closeReader();return;}
     if(btn.dataset.removeCompare){toggleCompare(btn.dataset.removeCompare,false);return;}
     if(btn.hasAttribute('data-copy-md')||btn.hasAttribute('data-copy-link')){
       try {
@@ -288,12 +313,13 @@ function wireEvents() {
   $('search-input').addEventListener('input',e=>{state.query=e.target.value;updateFilters();});
   $('track-select').addEventListener('change',e=>{state.track=e.target.value;updateFilters();});
   $('speaker-select').addEventListener('change',e=>{state.speaker=e.target.value;updateFilters();});
-  $('dimension-select').addEventListener('change',e=>{state.dimension=e.target.value;updateFilters({dimensionOnly:true});});
+  $('dimension-select').addEventListener('change',e=>{state.dimension=e.target.value;updateFilters();});
   $('sort-select').addEventListener('change',e=>{state.sort=e.target.value;updateFilters();});
-  $('reset-filters').addEventListener('click',()=>{if(state.view==='compare'){state.dimension='all';updateFilters({dimensionOnly:true});}else resetFilters();});
+  $('reset-filters').addEventListener('click',()=>{if(state.view==='compare'){state.dimension='all';updateFilters();}else resetFilters();});
   $('clear-topic').addEventListener('click',()=>{state.topic='all';updateFilters();});
   $('clear-compare').addEventListener('click',()=>{state.compared.clear();renderComparisonBar();if(state.view==='compare')renderCompare();});
   $('show-more').addEventListener('click',()=>{state.limit+=8;renderResults();});
+  $('reader-dialog').addEventListener('cancel',event=>{event.preventDefault();closeReader();});
   window.addEventListener('hashchange',()=>{if(state.data)handleHash();});
 }
 async function init() {
@@ -303,10 +329,6 @@ async function init() {
     state.data=await res.json();
     state.rows=state.data.videos.flatMap(video=>(video.sharings||[]).map((sharing,index)=>({video,sharing,index,key:rowKey(video,index),topics:tagsFor(sharing)})));
     renderMetrics();renderTopics();handleHash();
-    // Provide an immediately useful preview on wide screens without auto-playing media.
-    if(!location.hash&&state.rows.length&&matchMedia('(min-width:901px)').matches) {
-      state.selected={kind:'sharing',key:state.rows[0].key};renderResults();renderInspector();
-    }
   } catch(error) {
     $('result-status').textContent='Could not load the archive.';
     $('results').innerHTML='<div class="empty-state"><h3>Unable to load summaries</h3><p>'+esc(error.message)+'</p><a href="summaries/compiled-pointers.md">Read the Markdown archive</a></div>';
