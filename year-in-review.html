@@ -812,11 +812,9 @@
         <div id="deck-progress-fill" class="deck-progress-fill"></div>
       </div>
       <div class="deck-dock-inner">
-        <div class="dock-mobile-nav">
-          <button id="mobile-prev" class="deck-action-btn" type="button" data-direction="previous" aria-label="Previous slide">← Prev</button>
-          <button id="mobile-next" class="deck-action-btn" type="button" data-direction="next" aria-label="Next slide">Next →</button>
-        </div>
+        <button id="mobile-prev" class="deck-action-btn dock-step-btn" type="button" data-direction="previous" aria-label="Previous slide"><span aria-hidden="true">←</span><span class="dock-step-text">Prev</span></button>
         <nav id="deck-markers" class="deck-markers" aria-label="Choose a slide"></nav>
+        <button id="mobile-next" class="deck-action-btn dock-step-btn" type="button" data-direction="next" aria-label="Next slide"><span class="dock-step-text">Next</span><span aria-hidden="true">→</span></button>
         <span class="dock-hint">← → keys · Swipe · G overview</span>
       </div>
     </footer>

@@ -79,10 +79,25 @@ function syncVisualUI(index) {
     progress.style.transform = `scaleX(${(clamped + 1) / total})`;
   }
 
+  const markersEl = $('deck-markers');
+  let activeMarker = null;
   document.querySelectorAll('#deck-markers .deck-marker').forEach((btn, i) => {
-    if (i === clamped) btn.setAttribute('aria-current', 'true');
-    else btn.removeAttribute('aria-current');
+    if (i === clamped) {
+      btn.setAttribute('aria-current', 'true');
+      activeMarker = btn;
+    } else {
+      btn.removeAttribute('aria-current');
+    }
   });
+
+  if (markersEl && activeMarker && typeof markersEl.scrollTo === 'function' && markersEl.scrollWidth > markersEl.clientWidth) {
+    const relativeLeft = activeMarker.offsetLeft - markersEl.offsetLeft;
+    const targetLeft = relativeLeft - (markersEl.clientWidth - activeMarker.offsetWidth) / 2;
+    markersEl.scrollTo({
+      left: Math.max(0, targetLeft),
+      behavior: prefersReducedMotion() ? 'instant' : 'smooth'
+    });
+  }
 
   document.querySelectorAll('#overview-grid .overview-item').forEach((btn, i) => {
     if (i === clamped) btn.setAttribute('aria-current', 'true');

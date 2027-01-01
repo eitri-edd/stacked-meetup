@@ -11,20 +11,28 @@
 html.deck-html,
 body.deck-body {
   height: 100%;
+  width: 100%;
   overflow: hidden;
 }
 
 .deck-shell {
   height: 100dvh;
+  width: 100%;
+  max-width: 100vw;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto minmax(0, 1fr) auto;
   position: relative;
+  overflow: hidden;
 }
 
 /* Top presentation header */
 .deck-topbar {
   position: relative;
   z-index: 20;
+  width: 100%;
+  min-width: 0;
+  padding-top: env(safe-area-inset-top);
   background: var(--nav-bg);
   backdrop-filter: blur(24px);
   -webkit-backdrop-filter: blur(24px);
@@ -39,6 +47,7 @@ body.deck-body {
   align-items: center;
   justify-content: space-between;
   gap: 16px;
+  min-width: 0;
 }
 
 .deck-brand-group {
@@ -52,6 +61,7 @@ body.deck-body {
   display: inline-flex;
   align-items: center;
   gap: 7px;
+  min-height: 36px;
   padding: 7px 12px;
   border-radius: 10px;
   border: 1px solid var(--line);
@@ -60,6 +70,7 @@ body.deck-body {
   font-size: 12px;
   font-weight: 700;
   white-space: nowrap;
+  touch-action: manipulation;
   transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
 }
 
@@ -98,6 +109,7 @@ body.deck-body {
   align-items: center;
   gap: 8px;
   flex: none;
+  min-width: 0;
 }
 
 .deck-counter {
@@ -114,6 +126,7 @@ body.deck-body {
 .deck-action-btn {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 6px;
   min-height: 36px;
   padding: 6px 11px;
@@ -149,7 +162,11 @@ body.deck-body {
 .deck-stage {
   position: relative;
   min-height: 0;
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .deck-controls {
@@ -204,13 +221,16 @@ body.deck-body {
 /* Horizontal scroll-snap track */
 .deck-track {
   display: flex;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
   height: 100%;
   overflow-x: auto;
   overflow-y: hidden;
   scroll-snap-type: x mandatory;
   overscroll-behavior-x: contain;
   scrollbar-width: none;
-  touch-action: manipulation;
+  touch-action: pan-x pan-y;
 }
 
 .deck-track::-webkit-scrollbar {
@@ -232,17 +252,22 @@ body.deck-body {
 .slide {
   flex: 0 0 100%;
   width: 100%;
+  max-width: 100%;
   height: 100%;
   scroll-snap-align: center;
   scroll-snap-stop: always;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   min-width: 0;
   position: relative;
 }
 
 .slide-scroll {
   height: 100%;
+  width: 100%;
+  min-width: 0;
   overflow-y: auto;
+  overflow-x: hidden;
   overscroll-behavior-y: contain;
   scrollbar-width: thin;
   padding: clamp(22px, 3vh, 40px) clamp(24px, 5vw, 76px) clamp(24px, 3.2vh, 42px);
@@ -252,8 +277,10 @@ body.deck-body {
 
 .slide-frame {
   width: min(100%, 1200px);
+  min-width: 0;
   margin: auto;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: clamp(18px, 2.4vh, 28px);
 }
 
@@ -262,12 +289,14 @@ body.deck-body {
   display: grid;
   gap: 10px;
   max-width: 860px;
+  min-width: 0;
 }
 
 .slide-kicker {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  flex-wrap: wrap;
+  gap: 6px 10px;
   font: 600 11px/1.4 var(--mono);
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -302,6 +331,7 @@ body.deck-body {
   grid-template-columns: minmax(0, 1.32fr) minmax(290px, 0.88fr);
   gap: clamp(24px, 4vw, 56px);
   align-items: center;
+  min-width: 0;
   background: linear-gradient(132deg, rgba(100, 175, 198, 0.11), transparent 46%), var(--glass);
 }
 
@@ -324,6 +354,7 @@ body.deck-body {
 .cover-panel {
   position: relative;
   z-index: 1;
+  min-width: 0;
 }
 
 .cover-copy h1 {
@@ -371,6 +402,7 @@ body.deck-body {
   padding: 24px;
   box-shadow: var(--shadow);
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 18px;
 }
 
@@ -385,6 +417,7 @@ body.deck-body {
 .cover-stat {
   display: grid;
   gap: 4px;
+  min-width: 0;
   padding-left: 12px;
   border-left: 1px solid var(--line);
 }
@@ -426,6 +459,7 @@ body.deck-body {
   font-size: 12px;
   font-weight: 700;
   text-align: left;
+  touch-action: manipulation;
   transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.16s ease;
 }
 
@@ -455,6 +489,7 @@ body.deck-body {
   display: flex;
   flex-direction: column;
   gap: 12px;
+  min-width: 0;
   box-shadow: var(--shadow);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
@@ -521,7 +556,12 @@ body.deck-body {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 10px;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+}
+
+.deck-card-head > div {
+  min-width: 0;
 }
 
 .deck-card h3 {
@@ -535,6 +575,7 @@ body.deck-body {
   font-size: 13.5px;
   line-height: 1.62;
   color: var(--secondary);
+  overflow-wrap: anywhere;
 }
 
 .deck-card ul {
@@ -545,6 +586,7 @@ body.deck-body {
   font-size: 13px;
   line-height: 1.56;
   color: var(--secondary);
+  overflow-wrap: anywhere;
 }
 
 /* Challenge cards */
@@ -553,10 +595,11 @@ body.deck-body {
 }
 
 .stat-callout {
-  font: 700 22px/1.15 var(--mono);
+  font: 700 clamp(15px, 1.9vw, 22px)/1.25 var(--mono);
   letter-spacing: -0.03em;
   color: var(--challenge);
   font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
 }
 
 .stat-callout.positive {
@@ -586,6 +629,7 @@ body.deck-body {
   border: 1px solid var(--line);
   border-radius: 9px;
   padding: 8px 11px;
+  overflow-wrap: anywhere;
 }
 
 /* Innovation architectural cards */
@@ -607,13 +651,14 @@ body.deck-body {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: 6px 8px;
   padding: 10px 12px;
   border-radius: 10px;
   background: var(--surface);
   border: 1px solid var(--line);
-  font: 500 11.5px var(--mono);
+  font: 500 11.5px/1.4 var(--mono);
   color: var(--ink);
+  max-width: 100%;
 }
 
 .innovation-diagram .arrow {
@@ -669,6 +714,7 @@ body.deck-body {
   display: inline-flex;
   align-items: center;
   gap: 5px;
+  min-height: 30px;
   font: 600 11px/1.3 var(--mono);
   color: var(--accent);
   background: var(--subtle);
@@ -676,6 +722,7 @@ body.deck-body {
   border-radius: 7px;
   padding: 5px 9px;
   text-decoration: none;
+  touch-action: manipulation;
   transition: background-color 0.15s ease, border-color 0.15s ease;
 }
 
@@ -701,13 +748,15 @@ body.deck-body {
   box-shadow: var(--shadow);
   display: grid;
   gap: 12px;
+  min-width: 0;
 }
 
 .track-col-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  flex-wrap: wrap;
+  gap: 6px 10px;
   padding-bottom: 10px;
   border-bottom: 1px solid var(--line);
 }
@@ -986,6 +1035,9 @@ body.deck-body {
 .deck-dock {
   position: relative;
   z-index: 20;
+  width: 100%;
+  min-width: 0;
+  padding-bottom: env(safe-area-inset-bottom);
   background: var(--nav-bg);
   backdrop-filter: blur(24px);
   -webkit-backdrop-filter: blur(24px);
@@ -1020,13 +1072,22 @@ body.deck-body {
   align-items: center;
   justify-content: space-between;
   gap: 14px;
+  min-width: 0;
+}
+
+.dock-step-btn {
+  display: none;
+  flex: none;
 }
 
 .deck-markers {
   display: flex;
   align-items: center;
   gap: 6px;
+  flex: 1 1 auto;
+  min-width: 0;
   overflow-x: auto;
+  overscroll-behavior-x: contain;
   scrollbar-width: none;
   padding: 2px 0;
 }
@@ -1050,6 +1111,7 @@ body.deck-body {
   font-size: 11.5px;
   font-weight: 700;
   white-space: nowrap;
+  flex: none;
   touch-action: manipulation;
   transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
 }
@@ -1087,13 +1149,6 @@ body.deck-body {
   display: inline;
 }
 
-.dock-mobile-nav {
-  display: none;
-  align-items: center;
-  gap: 6px;
-  flex: none;
-}
-
 .dock-hint {
   font: 500 11px var(--mono);
   color: var(--muted);
@@ -1121,6 +1176,7 @@ body.deck-body {
 
 .overview-shell {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto minmax(0, 1fr);
   max-height: 88dvh;
 }
@@ -1143,6 +1199,7 @@ body.deck-body {
 .overview-grid {
   padding: 20px 22px 24px;
   overflow-y: auto;
+  overscroll-behavior: contain;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
@@ -1157,6 +1214,8 @@ body.deck-body {
   border: 1px solid var(--line);
   background: var(--glass);
   color: var(--ink);
+  min-width: 0;
+  touch-action: manipulation;
   transition: border-color 0.16s ease, background-color 0.16s ease;
 }
 
@@ -1206,6 +1265,27 @@ body.deck-body {
 }
 
 @media (max-width: 960px) {
+  /* Move Prev/Next into the bottom dock on tablet & mobile so floating arrows never overlap cards */
+  .deck-controls {
+    display: none;
+  }
+  .dock-step-btn {
+    display: inline-flex;
+    min-height: 40px;
+    padding: 8px 13px;
+  }
+  .deck-dock-inner {
+    gap: 10px;
+  }
+  .deck-markers {
+    padding-inline: 6px;
+  }
+  .slide-scroll {
+    padding: 22px 24px 28px;
+  }
+  .slide-frame {
+    margin: 0 auto;
+  }
   .cover-card {
     grid-template-columns: 1fr;
   }
@@ -1231,18 +1311,48 @@ body.deck-body {
   .deck-topbar-inner,
   .deck-dock-inner {
     width: calc(100% - 24px);
+    min-height: 56px;
+    gap: 8px;
   }
   .deck-title-meta {
     display: none;
   }
-  .deck-controls {
+  .deck-back-link {
+    min-height: 40px;
+    padding: 8px 11px;
+  }
+  .deck-top-actions {
+    gap: 6px;
+  }
+  .deck-action-btn,
+  .deck-topbar .theme-button {
+    min-height: 40px;
+    min-width: 40px;
+    padding: 6px 10px;
+    justify-content: center;
+  }
+  .deck-action-btn .btn-text,
+  .deck-topbar .theme-button .btn-text {
     display: none;
   }
-  .dock-mobile-nav {
-    display: inline-flex;
+  .deck-markers {
+    padding: 4px 10px;
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 12px, #000 calc(100% - 12px), transparent);
+    mask-image: linear-gradient(to right, transparent, #000 12px, #000 calc(100% - 12px), transparent);
   }
   .slide-scroll {
-    padding: 18px 14px 22px;
+    padding: 16px 14px 26px;
+  }
+  .slide-frame {
+    gap: 16px;
+  }
+  .slide-title {
+    font-size: clamp(24px, 6.8vw, 34px);
+    letter-spacing: -0.04em;
+  }
+  .slide-subtitle {
+    font-size: 14px;
+    line-height: 1.6;
   }
   .grid-2,
   .grid-4,
@@ -1255,19 +1365,149 @@ body.deck-body {
     grid-template-columns: 1fr;
   }
   .cover-card {
-    padding: 22px;
+    padding: 20px 18px;
+    gap: 18px;
+    border-radius: 18px;
+  }
+  .cover-copy h1 {
+    font-size: clamp(28px, 8vw, 40px);
+    max-width: none;
+    margin-top: 10px;
+  }
+  .cover-lead {
+    font-size: 14px;
+    line-height: 1.65;
+    margin-top: 14px;
+  }
+  .cover-actions {
+    margin-top: 18px;
+  }
+  .cover-window {
+    margin-top: 14px;
+  }
+  .cover-panel {
+    padding: 16px;
+    gap: 14px;
+    border-radius: 15px;
+  }
+  .cover-stats {
+    gap: 8px;
+    padding-bottom: 14px;
+  }
+  .cover-stat {
+    padding-left: 8px;
+  }
+  .cover-stat strong {
+    font-size: clamp(20px, 6vw, 28px);
   }
   .cover-pillars {
     grid-template-columns: 1fr;
   }
-  .deck-action-btn .btn-text {
+  .pillar-jump {
+    min-height: 44px;
+    padding: 10px 12px;
+  }
+  .deck-card,
+  .shift-card,
+  .track-column {
+    padding: 16px;
+    border-radius: 15px;
+  }
+  .impact-card,
+  .cyber-step {
+    padding: 15px;
+  }
+  .cite-link {
+    min-height: 36px;
+    padding: 7px 11px;
+  }
+  .atlas-filters button {
+    min-height: 38px;
+    padding: 7px 12px;
+  }
+  .overview-dialog {
+    width: calc(100vw - 20px);
+    max-width: none;
+    max-height: 86dvh;
+    border-radius: 18px;
+  }
+  .overview-shell {
+    max-height: 86dvh;
+  }
+  .overview-head {
+    padding: 14px 16px;
+  }
+  .overview-head h2 {
+    font-size: 16px;
+  }
+  .overview-head #close-overview {
+    min-height: 42px;
+    padding: 8px 14px;
+  }
+  .overview-grid {
+    padding: 14px 16px 20px;
+    gap: 10px;
+  }
+}
+
+@media (max-width: 640px) {
+  #fullscreen-btn {
     display: none;
+  }
+}
+
+@media (max-width: 540px) {
+  .dock-step-text {
+    display: none;
+  }
+  .deck-back-link,
+  .deck-action-btn,
+  .deck-topbar .theme-button {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  .dock-step-btn {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0;
+    font-size: 16px;
+  }
+  .deck-counter {
+    padding: 6px 8px;
+    font-size: 11px;
+  }
+  .cover-actions .button,
+  .closing-actions,
+  .closing-actions .button {
+    width: 100%;
+  }
+  .distribution-row {
+    grid-template-columns: 84px 1fr 20px;
+    gap: 8px;
+  }
+  .atlas-card {
+    grid-template-columns: 78px minmax(0, 1fr);
+    gap: 10px;
+    padding: 10px;
+  }
+  .atlas-thumb {
+    width: 78px;
   }
 }
 
 @media (pointer: coarse) {
   .deck-marker {
-    min-width: 34px;
-    min-height: 34px;
+    min-width: 36px;
+    min-height: 36px;
+  }
+  .deck-back-link,
+  .deck-action-btn,
+  .deck-topbar .theme-button,
+  .overview-head #close-overview {
+    min-height: 44px;
+  }
+  .cite-link,
+  .atlas-filters button {
+    min-height: 40px;
   }
 }
