@@ -1,0 +1,835 @@
+<!doctype html>
+<html lang="en" data-theme="dark" class="deck-html">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="STACK Meetups 2026 Year in Review: an interactive slideshow summarizing all 23 GovTech Singapore sessions across key challenges, products, innovation, and agency work.">
+  <title>2026 Year in Review — STACK Meetups Compendium</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='11' fill='%23182538'/%3E%3Cpath d='m20 7 13 7-13 7-13-7 13-7Z' fill='%239edce6'/%3E%3Cpath d='m7 21 13 7 13-7M7 27l13 7 13-7' stroke='%2399b5fa' stroke-width='2.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+  <script>try {const t=localStorage.getItem('stack-glass-theme'); if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;}catch{}</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="year-in-review.css">
+</head>
+<body class="deck-body">
+  <a class="skip-link" href="#deck-track">Skip to slideshow</a>
+  <div class="deck-shell">
+    <header class="deck-topbar">
+      <div class="deck-topbar-inner">
+        <div class="deck-brand-group">
+          <a class="deck-back-link" href="index.html">
+            <span aria-hidden="true">←</span> Compendium
+          </a>
+          <div class="deck-title-meta">
+            <strong>2026 Year in Review</strong>
+            <span id="deck-chapter-crumb" class="deck-chapter-crumb">01 · Cover</span>
+          </div>
+        </div>
+        <div class="deck-top-actions">
+          <span id="deck-counter" class="deck-counter" aria-hidden="true">01 / 10</span>
+          <button id="overview-btn" class="deck-action-btn" type="button" aria-haspopup="dialog" aria-controls="overview-dialog">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+            <span class="btn-text">Slides</span>
+          </button>
+          <button id="fullscreen-btn" class="deck-action-btn" type="button" aria-label="Enter fullscreen presentation">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+            <span class="btn-text" id="fullscreen-label">Fullscreen</span>
+          </button>
+          <button id="theme-toggle" class="theme-button" type="button" aria-label="Switch to light mode">
+            <span aria-hidden="true">◐</span><span id="theme-label" class="btn-text">Light mode</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="deck-stage">
+      <section class="deck-stage" aria-roledescription="carousel" aria-label="STACK Meetups 2026 Year in Review slideshow">
+        <div class="deck-controls">
+          <button id="prev-slide" class="deck-arrow" type="button" data-direction="previous" aria-label="Previous slide">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+          </button>
+          <button id="next-slide" class="deck-arrow" type="button" data-direction="next" aria-label="Next slide">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+          </button>
+        </div>
+
+        <div id="deck-track" class="deck-track" tabindex="0" role="group" aria-label="Slides">
+
+          <!-- SLIDE 1: COVER -->
+          <article class="slide" role="group" aria-roledescription="slide" aria-label="1 of 10: 2026 Year in Review Cover" data-slide-id="cover" data-marker-name="Cover" data-slide-title="2026 Year in Review">
+            <div class="slide-scroll">
+              <div class="slide-frame">
+                <div class="cover-card glass">
+                  <div class="cover-copy">
+                    <p class="slide-kicker"><span class="slide-num">01 / 10</span> GovTech Singapore · STACK Community</p>
+                    <h1>2026 Year in Review<span class="cover-sub">From Ambition to Governed Production.</span></h1>
+                    <p class="cover-lead">A curated year-end synthesis of every STACK Meetup recording in the archive—distilling the hardest engineering challenges, flagship government products, technical innovations, and production deployments shaping Singapore’s public sector tech stack.</p>
+                    <div class="cover-actions">
+                      <button class="button primary large" type="button" data-goto="1">Start slideshow <span aria-hidden="true">→</span></button>
+                      <a class="button secondary large" href="index.html">Open full compendium</a>
+                    </div>
+                    <p id="cover-window" class="cover-window">Archive coverage: 23 meetup recordings · 115 speaker sharings · 32.7 hours</p>
+                  </div>
+                  <aside class="cover-panel" aria-label="2026 archive totals">
+                    <div class="cover-stats">
+                      <div class="cover-stat"><strong id="deck-stat-videos">23</strong><span>Sessions</span></div>
+                      <div class="cover-stat"><strong id="deck-stat-sharings">115</strong><span>Sharings</span></div>
+                      <div class="cover-stat"><strong id="deck-stat-hours">32.7h</strong><span>Runtime</span></div>
+                    </div>
+                    <div>
+                      <div class="distribution-title">Sessions across 5 community tracks</div>
+                      <div id="deck-track-bars" class="distribution-bars">
+                        <div class="distribution-row track-cybersecurity"><span>Cybersecurity</span><span class="distribution-track"><span class="distribution-fill" style="width:100%"></span></span><strong>7</strong></div>
+                        <div class="distribution-row track-ai"><span>AI</span><span class="distribution-track"><span class="distribution-fill" style="width:85.7%"></span></span><strong>6</strong></div>
+                        <div class="distribution-row track-data"><span>Data</span><span class="distribution-track"><span class="distribution-fill" style="width:71.4%"></span></span><strong>5</strong></div>
+                        <div class="distribution-row track-engineering"><span>Engineering</span><span class="distribution-track"><span class="distribution-fill" style="width:57.1%"></span></span><strong>4</strong></div>
+                        <div class="distribution-row track-platforms"><span>Platforms</span><span class="distribution-track"><span class="distribution-fill" style="width:14.3%"></span></span><strong>1</strong></div>
+                      </div>
+                    </div>
+                    <div class="cover-pillars" aria-label="Jump to section">
+                      <button type="button" class="pillar-jump" data-goto="2"><span>Key Challenges</span><span>03 →</span></button>
+                      <button type="button" class="pillar-jump" data-goto="3"><span>Products Built</span><span>04–05 →</span></button>
+                      <button type="button" class="pillar-jump" data-goto="5"><span>Innovations</span><span>06 →</span></button>
+                      <button type="button" class="pillar-jump" data-goto="6"><span>Work &amp; Impact</span><span>07 →</span></button>
+                    </div>
+                  </aside>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- SLIDE 2: THE YEAR'S ARC -->
+          <article class="slide" role="group" aria-roledescription="slide" aria-label="2 of 10: Five Defining Shifts of 2026" data-slide-id="arc" data-marker-name="The Arc" data-slide-title="Five Defining Shifts of 2026">
+            <div class="slide-scroll">
+              <div class="slide-frame">
+                <header class="slide-header">
+                  <p class="slide-kicker"><span class="slide-num">02 / 10</span> Strategic Narrative</p>
+                  <h2 class="slide-title">Five shifts that defined STACK Meetups in 2026</h2>
+                  <p class="slide-subtitle">Across all 23 sessions, one unmistakable thesis emerged: moving beyond isolated pilots and static compliance toward shared, governed, production-hardened systems.</p>
+                </header>
+                <div class="shifts-list">
+                  <section class="shift-card">
+                    <span class="shift-index">SHIFT 01</span>
+                    <h3>AI moved from demos to governed platforms</h3>
+                    <p>Agencies moved past “pilot purgatory” toward shared compliance-by-design gateways (PlatformAI), formal evaluation suites, and bounded agent control planes.</p>
+                    <div class="cite-row">
+                      <a class="cite-link" href="index.html#session=2026-03-12">Mar AI ↗</a>
+                      <a class="cite-link" href="index.html#session=2026-07-07-ai">PlatformAI ↗</a>
+                    </div>
+                  </section>
+                  <section class="shift-card">
+                    <span class="shift-index">SHIFT 02</span>
+                    <h3>Data elevated from tables to semantic context</h3>
+                    <p>With raw-SQL LLM accuracy hovering near 21–22%, teams invested in ODCS data contracts, Golden SQL anchors, knowledge graphs, and national DPS/DRP quality baselines.</p>
+                    <div class="cite-row">
+                      <a class="cite-link" href="index.html#session=2026-05-06">DPS/DRP ↗</a>
+                      <a class="cite-link" href="index.html#session=2026-10-02">Context Layer ↗</a>
+                    </div>
+                  </section>
+                  <section class="shift-card">
+                    <span class="shift-index">SHIFT 03</span>
+                    <h3>Digital services shifted to 80/20 composition</h3>
+                    <p>Instead of rebuilding forms, workflows, and disbursements 10+ times, squads composed national schemes from ApplySG, GovEntry, GovWallet, and Opus.</p>
+                    <div class="cite-row">
+                      <a class="cite-link" href="index.html#session=2026-03-25">Opus ↗</a>
+                      <a class="cite-link" href="index.html#session=2026-09-15">JSS Case ↗</a>
+                    </div>
+                  </section>
+                  <section class="shift-card">
+                    <span class="shift-index">SHIFT 04</span>
+                    <h3>Non-human identities became the new perimeter</h3>
+                    <p>Autonomous agents outnumbering humans forced a pivot from standing cloud admin roles to Zero Standing Privilege, agent identity lifecycles, and kill switches.</p>
+                    <div class="cite-row">
+                      <a class="cite-link" href="index.html#session=2026-09-08">Agent Controls ↗</a>
+                      <a class="cite-link" href="index.html#session=2026-11-05">GCC ZSP ↗</a>
+                    </div>
+                  </section>
+                  <section class="shift-card">
+                    <span class="shift-index">SHIFT 05</span>
+                    <h3>Trust returned to deterministic &amp; physical foundations</h3>
+                    <p>When software guardrails bend under probabilistic models, teams paired AI with SMT formal solvers, hardware TEEs, data diodes, and Singapore’s OT 7 playbook.</p>
+                    <div class="cite-row">
+                      <a class="cite-link" href="index.html#session=2026-08-11">SMT Guardrails ↗</a>
+                      <a class="cite-link" href="index.html#session=2026-11-02">OT 7 &amp; L1 ↗</a>
+                    </div>
+                  </section>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- SLIDE 3: KEY CHALLENGES -->
+          <article class="slide" role="group" aria-roledescription="slide" aria-label="3 of 10: Key Challenges Surfaced Across 2026" data-slide-id="challenges" data-marker-name="Challenges" data-slide-title="Key Challenges">
+            <div class="slide-scroll">
+              <div class="slide-frame">
+                <header class="slide-header">
+                  <p class="slide-kicker"><span class="slide-num">03 / 10</span> Key Challenges</p>
+                  <h2 class="slide-title">What broke at scale across AI, Data, Engineering &amp; Cyber</h2>
+                  <p class="slide-subtitle">Practitioners shared candid post-mortems of the systemic bottlenecks standing between promising prototypes and mission-critical public services.</p>
+                </header>
+                <div class="grid-2">
+                  <section class="deck-card challenge-card">
+                    <div class="deck-card-head">
+                      <h3>Silent AI failures &amp; prototype-to-production gap</h3>
+                      <span class="track-badge track-ai">AI</span>
+                    </div>
+                    <p class="stat-callout">~30% RAG error rate · 21–22% raw SQL accuracy</p>
+                    <ul>
+                      <li><strong>Silent hallucinations:</strong> Polished outputs mask stale data, undocumented tacit rules, and unmeasured model drift without raising exceptions.</li>
+                      <li><strong>Expanded blast radius:</strong> Agentic workflows fail across stale knowledge bases, broken API schemas, and probabilistic tool loops—where LLM-as-a-judge stacks probabilities.</li>
+                      <li><strong>Shadow AI &amp; procurement friction:</strong> Weekly model releases and IM8/MDDI classification rules stall agencies or push teams toward unvetted tools.</li>
+                    </ul>
+                    <div class="cite-row">
+                      <a class="cite-link" href="index.html#session=2026-04-09&amp;sharing=2">Data Reality ↗</a>
+                      <a class="cite-link" href="index.html#session=2026-08-11&amp;sharing=0">PSD Prod Gap ↗</a>
+                      <a class="cite-link" href="index.html#session=2026-09-08&amp;sharing=0">Eval Rigor ↗</a>
+                    </div>
+                  </section>
+
+                  <section class="deck-card challenge-card">
+                    <div class="deck-card-head">
+                      <h3>Machine-speed threats &amp; non-human insider risk</h3>
+                      <span class="track-badge track-cybersecurity">Cybersecurity</span>
+                    </div>
+                    <p class="stat-callout">&lt;24h exploit window · 1,413 Patch Tuesday CVEs</p>
+                    <ul>
+                      <li><strong>Compressed vulnerability economics:</strong> Frontier models like Claude Mythos collapse discovery-to-exploit windows from months to hours, outpacing static patching.</li>
+                      <li><strong>Non-human identity explosion:</strong> Machine and agent accounts outnumber humans 45:1 to 144:1; human pass-through permissions turn prompt injection into full account takeover.</li>
+                      <li><strong>Last-line attacks &amp; quantum HNDL:</strong> 74%+ of attacks target backups and hybrid AD/Entra ID while nation-states harvest encrypted data for future quantum decryption.</li>
+                    </ul>
+                    <div class="cite-row">
+                      <a class="cite-link" href="index.html#session=2026-06-04-cybersecurity-may-2026&amp;sharing=0">Mythos &amp; PQC ↗</a>
+                      <a class="cite-link" href="index.html#session=2026-11-02&amp;sharing=2">BAE IA Analysis ↗</a>
+                      <a class="cite-link" href="index.html#session=2026-11-05&amp;sharing=1">Agent Guardrails ↗</a>
+                    </div>
+                  </section>
+
+                  <section class="deck-card challenge-card">
+                    <div class="deck-card-head">
+                      <h3>Semantic dissonance &amp; linear data bottlenecks</h3>
+                      <span class="track-badge track-data">Data</span>
+                    </div>
+                    <p class="stat-callout">80% translation tax · 24h manual copies</p>
+                    <ul>
+                      <li><strong>Green pipelines, wrong answers:</strong> Agencies compute conflicting definitions of the same metric (“active grant”) while standard RAG guesses invalid table joins.</li>
+                      <li><strong>Exponential demand vs. linear teams:</strong> Lossy Jira tickets and PRDs trap data engineers in repetitive transcription loops while AI agents monkey-patch dirty data.</li>
+                      <li><strong>Privacy vs. personalization tension:</strong> Sharing sensitive citizen and clinical data across 100+ agencies demands strict PDPA assurance without paralyzing innovation.</li>
+                    </ul>
+                    <div class="cite-row">
+                      <a class="cite-link" href="index.html#session=2026-10-02&amp;sharing=1">Context Conundrum ↗</a>
+                      <a class="cite-link" href="index.html#session=2026-09-03&amp;sharing=1">Data Mesh Fix ↗</a>
+                      <a class="cite-link" href="index.html#session=2026-08-04&amp;sharing=2">PETs &amp; Trust ↗</a>
+                    </div>
+                  </section>
+
+                  <section class="deck-card challenge-card">
+                    <div class="deck-card-head">
+                      <h3>Duplicated plumbing, M×N sprawl &amp; outer-loop drag</h3>
+                      <span class="track-badge track-engineering">Engineering</span>
+                    </div>
+                    <p class="stat-callout">70% plumbing work · 10+ rebuilt forms</p>
+                    <ul>
+                      <li><strong>Rebuilding identical infrastructure:</strong> Agency squads repeatedly code custom forms, approval flows, retry loops, cron jobs, and payment wrappers from scratch.</li>
+                      <li><strong>Platform fragmentation &amp; standing privileges:</strong> Contractor-era clusters created M×N governance toil at Singpass; agile cloud teams defaulted to standing admin roles.</li>
+                      <li><strong>Outer-loop &amp; endpoint security limits:</strong> Securing SEED laptops against root escalation and clearing policy/compliance handoffs outweigh raw coding speed.</li>
+                    </ul>
+                    <div class="cite-row">
+                      <a class="cite-link" href="index.html#session=2026-03-25&amp;sharing=2">70% Plumbing ↗</a>
+                      <a class="cite-link" href="index.html#session=2026-07-07-engineering&amp;sharing=1">Singpass Sprawl ↗</a>
+                      <a class="cite-link" href="index.html#session=2026-08-18&amp;sharing=1">SEED Sandboxes ↗</a>
+                    </div>
+                  </section>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- SLIDE 4: PRODUCTS I — AI & DEVELOPER PLATFORMS -->
+          <article class="slide" role="group" aria-roledescription="slide" aria-label="4 of 10: Products Showcase — AI and Developer Platforms" data-slide-id="products-ai" data-marker-name="AI & Dev Products" data-slide-title="Products: AI & Developer Platforms">
+            <div class="slide-scroll">
+              <div class="slide-frame">
+                <header class="slide-header">
+                  <p class="slide-kicker"><span class="slide-num">04 / 10</span> Products Showcase · Part I</p>
+                  <h2 class="slide-title">AI &amp; developer platforms built for Whole-of-Government</h2>
+                  <p class="slide-subtitle">Rather than handing out ungoverned licenses, GovTech engineered reusable, policy-compliant AI gateways, sandboxes, evaluation tools, and minimal agent primitives.</p>
+                </header>
+                <div class="grid-3">
+                  <section class="deck-card product-card">
+                    <div class="deck-card-head">
+                      <div>
+                        <span class="product-tag">GovTech AI Program</span>
+                        <h3>PlatformAI</h3>
+                      </div>
+                      <span class="track-badge track-ai">AI</span>
+                    </div>
+                    <p>One-stop, API-first developer portal uniting multi-cloud foundational models (OpenAI-compatible gateway) with pre-benchmarked multimodal Vision, OCR, and 4-language Audio APIs.</p>
+                    <div class="product-spec">IM8 &amp; MDDI compliant · ~100 ms gateway · 1,300+ MAU · PlatformAI Studio</div>
+                    <div class="cite-row">
+                      <a class="cite-link" href="index.html#session=2026-07-07-ai&amp;sharing=1">Portal ↗</a>
+                      <a class="cite-link" href="index.html#session=2026-07-07-ai&amp;sharing=2">Models Gateway ↗</a>
+                      <a class="cite-link" href="index.html#session=2026-07-07-ai&amp;sharing=3">Multimodal ↗</a>
+                    </div>
+                  </section>
+
+                  <section class="deck-card product-card">
+                    <div class="deck-card-head">
+                      <div>
+                        <span class="product-tag">GovTech Developer Productivity</span>
+                        <h3>Airlift</h3>
+                      </div>
+                      <span class="track-badge track-engineering">Engineering</span>
+                    </div>
+                    <p>Browser-first, ephemeral Kubernetes development sandboxes for officers and autonomous coding agents—accessible from SEED, COMET, and GoMax with TechPass and remote MCP control.</p>
+                    <div class="product-spec">~30s spin-up · Keyless secret sidecars · Live port proxy · GitLab MR flow</div>
+                    <div class="cite-row">
+                      <a class="cite-link" href="index.html#session=2026-08-18&amp;sharing=1">Airlift Demo ↗</a>
+                    </div>
+                  </section>
+
+                  <section class="deck-card product-card">
+                    <div class="deck-card-head">
+                      <div>
+                        <span class="product-tag">GovTech Developer Productivity</span>
+                        <h3>Iter</h3>
+                      </div>
+                      <span class="track-badge track-engineering">Engineering</span>
+                    </div>
+                    <p>Minimal Unix-philosophy Go library and CLI coding-agent primitive with governance baked in—powering an ~800-line interactive chat shell, sub-agents, and cross-model verification.</p>
+                    <div class="product-spec">Durable SQLite sessions · Turn bounds · Hooks &amp; MCP · Markdown skills</div>
+                    <div class="cite-row">
+                      <a class="cite-link" href="index.html#session=2026-08-18&amp;sharing=2">Iter Primitive ↗</a>
+                    </div>
+                  </section>
+
+                  <section class="deck-card product-card">
+                    <div class="deck-card-head">
+                      <div>
+                        <span class="product-tag">GovTech Responsible AI</span>
+                        <h3>Litmus &amp; Sentinel</h3>
+                      </div>
+                      <span class="track-badge track-ai">AI</span>
+                    </div>
+                    <p>Evaluation and runtime guardrail platforms enabling domain-specific safety test suites (harm to individuals, government trust, and diplomatic relations) across WOG chatbots and agents.</p>
+                    <div class="product-spec">Hybrid ground truth · Deterministic-to-LLM judging · Pre-release red teaming</div>
+                    <div class="cite-row">
+                      <a class="cite-link" href="index.html#session=2026-09-08&amp;sharing=0">Litmus &amp; Sentinel ↗</a>
+                    </div>
+                  </section>
+
+                  <section class="deck-card product-card">
+                    <div class="deck-card-head">
+                      <div>
+                        <span class="product-tag">GovTech AI Program</span>
+                        <h3>Agent Harness &amp; MCP Registry</h3>
+                      </div>
+                      <span class="track-badge track-ai">AI</span>
+                    </div>
+                    <p>Six-pillar shared agentic platform built on AWS AgentCore and LangFuse, turning agent governance, trace logging, and connector discovery into built-in platform capabilities.</p>
+                    <div class="product-spec">MCP gateway · Runtime · Agent identity · Memory · Redacted observability</div>
+                    <div class="cite-row">
+                      <a class="cite-link" href="index.html#session=2026-05-13&amp;sharing=0">6-Pillar Platform ↗</a>
+                      <a class="cite-link" href="index.html#session=2026-07-07-ai&amp;sharing=0">Agent Harness ↗</a>
+                    </div>
+                  </section>
+
+                  <section class="deck-card product-card">
+                    <div class="deck-card-head">
+                      <div>
+                        <span class="product-tag">Ecosystem Highlights</span>
+                        <h3>Trust Fabric · Trace Control · Flowline</h3>
+                      </div>
+                      <span class="track-badge track-cybersecurity">Ecosystem</span>
+                    </div>
+                    <p>Standout partner tools showcased live: Protos Labs’ <strong>Trust Fabric</strong> (multi-run agent staging evals), Cloudsec AI’s <strong>Trace Control</strong> (agent kill switches), Infinite Lambda’s <strong>Flowline</strong>, and <strong>GeoVector AI</strong> (GEO).</p>
+                    <div class="product-spec">Cross-platform agent red-teaming · Autonomous migration verification</div>
+                    <div class="cite-row">
+                      <a class="cite-link" href="index.html#session=2026-06-04-cybersecurity-may-2026&amp;sharing=3">Trust Fabric ↗</a>
+                      <a class="cite-link" href="index.html#session=2026-11-05&amp;sharing=1">Trace Control ↗</a>
+                      <a class="cite-link" href="index.html#session=2026-03-12&amp;sharing=2">GeoVector ↗</a>
+                    </div>
+                  </section>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- SLIDE 5: PRODUCTS II — PLATFORMS, DATA & SECURITY -->
+          <article class="slide" role="group" aria-roledescription="slide" aria-label="5 of 10: Products Showcase — Composable Platforms, Data and Security" data-slide-id="products-platforms" data-marker-name="Core Products" data-slide-title="Products: Platforms, Data & Security">
+            <div class="slide-scroll">
+              <div class="slide-frame">
+                <header class="slide-header">
+                  <p class="slide-kicker"><span class="slide-num">05 / 10</span> Products Showcase · Part II</p>
+                  <h2 class="slide-title">Composable transaction, data &amp; security foundations</h2>
+                  <p class="slide-subtitle">Reusable building blocks that power national citizen disbursements, trusted digital identity, compliant data pipelines, and cloud security at Whole-of-Government scale.</p>
+                </header>
+                <div class="grid-2">
+                  <section class="deck-card product-card">
+                    <div class="deck-card-head">
+                      <div>
+                        <span class="product-tag">Transaction Platforms Programme (TPP)</span>
+                        <h3>ApplySG · GovEntry · GovWallet Suite · Opus</h3>
+                      </div>
+                      <span class="track-badge track-platforms">Platforms</span>
+                    </div>
+                    <ul>
+                      <li><strong>ApplySG:</strong> Deliberate no-code &amp; headless form-based officer approval workflows with Myinfo prefill.</li>
+                      <li><strong>GovEntry, GovRewards &amp; GovSupply:</strong> Event registration, QR check-in, campaign rules, gamified rewards &amp; physical item tracking.</li>
+                      <li><strong>GovWallet:</strong> Inbound/outbound digital disbursements (10M+ transactions, 50 campaigns, 2,000+ events).</li>
+                      <li><strong>Opus:</strong> Drag-and-drop DAG workflow orchestrator on Temporal with pre-built WOG nodes &amp; 7-year archival.</li>
+                    </ul>
+                    <div class="cite-row">
+                      <a class="cite-link" href="index.html#session=2026-03-25&amp;sharing=1">Opus ↗</a>
+                      <a class="cite-link" href="index.html#session=2026-05-22&amp;sharing=0">GovWallet Suite ↗</a>
+                      <a class="cite-link" href="index.html#session=2026-09-15&amp;sharing=1">ApplySG &amp; GovEntry ↗</a>
+                    </div>
+                  </section>
+
+                  <section class="deck-card product-card">
+                    <div class="deck-card-head">
+                      <div>
+                        <span class="product-tag">National Digital Identity</span>
+                        <h3>Singpass Core Platform &amp; TechBiz</h3>
+                      </div>
+                      <span class="track-badge track-engineering">Engineering</span>
+                    </div>
+                    <ul>
+                      <li><strong>Singpass Paved Road:</strong> 3-cluster Kubernetes topology, ambient-mode service mesh, SPIFFE/SPIRE automated cert rotation, and Raft-replicated NewSQL eliminating manual failovers.</li>
+                      <li><strong>Canonical CI &amp; CAR:</strong> Single-policy GitLab security guardrails, AI code reviewer, and Central Artifact Repository replacing scattered registries.</li>
+                      <li><strong>TechBiz SGTS Portal:</strong> Self-service subscription, consolidated billing, and durable 14-day product trials for SGTS services.</li>
+                    </ul>
+                    <div class="cite-row">
+                      <a class="cite-link" href="index.html#session=2026-07-07-engineering&amp;sharing=1">Singpass Core ↗</a>
+                      <a class="cite-link" href="index.html#session=2026-03-25&amp;sharing=3">TechBiz Trials ↗</a>
+                    </div>
+                  </section>
+
+                  <section class="deck-card product-card">
+                    <div class="deck-card-head">
+                      <div>
+                        <span class="product-tag">GovTech Data Practice &amp; CDO</span>
+                        <h3>Cloak · Mirage · VL · AIDE</h3>
+                      </div>
+                      <span class="track-badge track-data">Data</span>
+                    </div>
+                    <ul>
+                      <li><strong>Cloak &amp; Mirage:</strong> WOG privacy tools for tiered NER/LLM free-text anonymization (Cloak) and synthetic data generation (Mirage).</li>
+                      <li><strong>VL (ODCS Validation SDK):</strong> Open-source cell-level validation SDK giving humans and AI agents executable Open Data Contract Standard feedback.</li>
+                      <li><strong>AIDE:</strong> Intent-driven AI for Data Engineering turning golden datasets (≤10 rows) into policy-as-code YAML contracts, scaling 1 engineer to 20 pipelines.</li>
+                    </ul>
+                    <div class="cite-row">
+                      <a class="cite-link" href="index.html#session=2026-05-06&amp;sharing=3">VL &amp; ODCS ↗</a>
+                      <a class="cite-link" href="index.html#session=2026-08-04&amp;sharing=2">Cloak &amp; Mirage ↗</a>
+                      <a class="cite-link" href="index.html#session=2026-09-03&amp;sharing=1">AIDE ↗</a>
+                    </div>
+                  </section>
+
+                  <section class="deck-card product-card">
+                    <div class="deck-card-head">
+                      <div>
+                        <span class="product-tag">GovTech Cybersecurity &amp; GCC</span>
+                        <h3>GCC SCA · IAM Analyzer · CISO Navigator · OT 7</h3>
+                      </div>
+                      <span class="track-badge track-cybersecurity">Cybersecurity</span>
+                    </div>
+                    <ul>
+                      <li><strong>GCC Secure Cloud Access (SCA):</strong> Zero Standing Privilege console broker federated with AD/TechPass for ticket-backed, time-bound AWS elevation.</li>
+                      <li><strong>In-House IAM Security Tool:</strong> Parses raw IAM policies daily across ~3,000 AWS accounts to visualize multi-hop privilege escalation paths.</li>
+                      <li><strong>CISO Navigator &amp; OT 7 Playbook:</strong> MITRE-inspired first-90-day CISO portal and Singapore’s first national 7-layer, 3-zone OT Security Technical Reference.</li>
+                    </ul>
+                    <div class="cite-row">
+                      <a class="cite-link" href="index.html#session=2026-06-03-cybersecurity-jan-2026&amp;sharing=2">IAM Tool ↗</a>
+                      <a class="cite-link" href="index.html#session=2026-11-05&amp;sharing=6">GCC SCA ↗</a>
+                      <a class="cite-link" href="index.html#session=2026-11-02&amp;sharing=5">OT 7 TR ↗</a>
+                    </div>
+                  </section>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- SLIDE 6: BREAKTHROUGH INNOVATIONS -->
+          <article class="slide" role="group" aria-roledescription="slide" aria-label="6 of 10: Breakthrough Technical Innovations" data-slide-id="innovations" data-marker-name="Innovations" data-slide-title="Breakthrough Innovations">
+            <div class="slide-scroll">
+              <div class="slide-frame">
+                <header class="slide-header">
+                  <p class="slide-kicker"><span class="slide-num">06 / 10</span> Technical Innovation</p>
+                  <h2 class="slide-title">Breakthrough architectures for the agentic era</h2>
+                  <p class="slide-subtitle">Where practitioners broke out of conventional playbooks—combining formal mathematics, hardware trust boundaries, semantic graphs, and event-driven autonomy.</p>
+                </header>
+                <div class="innovation-layout">
+                  <section class="deck-card innovation-card wide">
+                    <div class="deck-card-head">
+                      <h3>Neuro-Symbolic Formal Verification for Autonomous Agents</h3>
+                      <span class="track-badge track-ai">GovTech AI</span>
+                    </div>
+                    <p>Instead of stacking probabilistic LLM-as-a-judge checks or relying on final-state OPA/Rego rules that miss transient violations, an LLM translates agent execution traces and natural-language safety policies into formal state machines proved mathematically by an SMT/Z3 solver.</p>
+                    <div class="innovation-diagram" aria-label="Neuro-symbolic verification pipeline">
+                      <span>Agent Trace Hooks</span><span class="arrow">→</span><span>LLM Translator</span><span class="arrow">→</span><span>Formal State Machine</span><span class="arrow">→</span><span>SMT / Z3 Proof</span>
+                    </div>
+                    <div class="cite-row">
+                      <a class="cite-link" href="index.html#session=2026-08-11&amp;sharing=1">Beyond Vibe-Checking ↗</a>
+                    </div>
+                  </section>
+
+                  <section class="deck-card innovation-card">
+                    <div class="deck-card-head">
+                      <h3>Hardware-Enforced Trust (TEEs &amp; Layer 1)</h3>
+                      <span class="track-badge track-cybersecurity">Data &amp; Cyber</span>
+                    </div>
+                    <p>Software guardrails are suggestions to probabilistic agents. Terminal 3 decouples LLM reasoning from secret execution inside TEEs with deterministic WebAssembly contracts; Zero Point and OPSWAT remove the TCP/IP stack via Layer 1 isolation bridges and unidirectional data diodes.</p>
+                    <div class="cite-row">
+                      <a class="cite-link" href="index.html#session=2026-08-04&amp;sharing=3">Terminal 3 TEEs ↗</a>
+                      <a class="cite-link" href="index.html#session=2026-11-02&amp;sharing=4">De-Digitized L1 ↗</a>
+                      <a class="cite-link" href="index.html#session=2026-06-03-cybersecurity-jan-2026&amp;sharing=4">Data Diodes ↗</a>
+                    </div>
+                  </section>
+
+                  <section class="deck-card innovation-card">
+                    <div class="deck-card-head">
+                      <h3>Semantics as Code &amp; Minimal Ontology Delta</h3>
+                      <span class="track-badge track-data">Data &amp; MCP</span>
+                    </div>
+                    <p>Govern only the contentious ~20% of cross-boundary metrics causing 80% of alignment noise. Store YAML definitions and Golden SQL in Git, then serve steward-approved knowledge graphs and ontologies dynamically over MCP (GovTech harness, AWS COA, Microsoft Fabric IQ) with Cedar identity policies.</p>
+                    <div class="cite-row">
+                      <a class="cite-link" href="index.html#session=2026-10-02&amp;sharing=1">GovTech Semantics ↗</a>
+                      <a class="cite-link" href="index.html#session=2026-10-02&amp;sharing=2">AWS COA ↗</a>
+                      <a class="cite-link" href="index.html#session=2026-09-03&amp;sharing=2">Fabric IQ ↗</a>
+                    </div>
+                  </section>
+
+                  <section class="deck-card innovation-card">
+                    <div class="deck-card-head">
+                      <h3>Durable Execution &amp; Event-Driven Multi-Agents</h3>
+                      <span class="track-badge track-platforms">Platforms &amp; AI</span>
+                    </div>
+                    <p>Replace brittle retry queues, cron polling, and point-to-point agent chains with event-sourced replay (Temporal &amp; Opus) and persistent Kafka + Flink streaming logs—delivering crash-proof sagas, server-side timers, and linear multi-agent scale.</p>
+                    <div class="cite-row">
+                      <a class="cite-link" href="index.html#session=2026-03-25&amp;sharing=2">Temporal Replay ↗</a>
+                      <a class="cite-link" href="index.html#session=2026-05-13&amp;sharing=1">Kafka + Flink Agents ↗</a>
+                    </div>
+                  </section>
+
+                  <section class="deck-card innovation-card">
+                    <div class="deck-card-head">
+                      <h3>Knowledge Ops, OpenAPI Skills &amp; Reverse-Anomaly</h3>
+                      <span class="track-badge track-engineering">AI &amp; Cyber</span>
+                    </div>
+                    <p>Capture tacit expertise as version-controlled, unit-tested Markdown (Knowledge Ops); convert OpenAPI specs directly into AI agent skills (GovRewards); profile endpoints to dynamically disable unused LotL binaries (Bitdefender); and test agents with <code>pass^k</code> staging runs.</p>
+                    <div class="cite-row">
+                      <a class="cite-link" href="index.html#session=2026-04-09&amp;sharing=1">Knowledge Ops ↗</a>
+                      <a class="cite-link" href="index.html#session=2026-05-22&amp;sharing=1">OpenAPI Skills ↗</a>
+                      <a class="cite-link" href="index.html#session=2026-06-03-cybersecurity-oct-2025&amp;sharing=3">Reverse Anomaly ↗</a>
+                    </div>
+                  </section>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- SLIDE 7: REAL-WORLD WORK & IMPACT -->
+          <article class="slide" role="group" aria-roledescription="slide" aria-label="7 of 10: Real-World Work and Production Impact" data-slide-id="work" data-marker-name="Work & Impact" data-slide-title="Real-World Work & Impact">
+            <div class="slide-scroll">
+              <div class="slide-frame">
+                <header class="slide-header">
+                  <p class="slide-kicker"><span class="slide-num">07 / 10</span> Production Work &amp; Impact</p>
+                  <h2 class="slide-title">Shipped systems and measurable outcomes across Singapore</h2>
+                  <p class="slide-subtitle">Concrete public-sector and industry deliveries presented with real production metrics, incidents solved, and operational lessons.</p>
+                </header>
+                <div class="impact-grid">
+                  <section class="deck-card impact-card">
+                    <span class="impact-agency">SWDA · GovTech TPP</span>
+                    <p class="impact-metric">8–12 months saved</p>
+                    <h3>Jobseeker Support Scheme (JSS)</h3>
+                    <p>Composed Singpass/Myinfo, ApplySG, GovEntry, Disburse+, and CDIT; resolved a 17,000-activity timeout via SQS retries and webhooks.</p>
+                    <div class="cite-row"><a class="cite-link" href="index.html#session=2026-09-15&amp;sharing=3">Case study ↗</a></div>
+                  </section>
+
+                  <section class="deck-card impact-card">
+                    <span class="impact-agency">GovTech Singpass</span>
+                    <p class="impact-metric">10 engineers · 12 mo</p>
+                    <h3>Singpass Platform Rebuild</h3>
+                    <p>Secured crown-jewel databases, shipped canonical CI + AI code review, and delivered v1 runtime/NewSQL ahead of June 2026 cutover.</p>
+                    <div class="cite-row"><a class="cite-link" href="index.html#session=2026-07-07-engineering&amp;sharing=2">Platform strategy ↗</a></div>
+                  </section>
+
+                  <section class="deck-card impact-card">
+                    <span class="impact-agency">Singapore Customs</span>
+                    <p class="impact-metric">81 datasets · 3 mo</p>
+                    <h3>DAISY Unified Data Platform</h3>
+                    <p>Config-driven Databricks + Cloak + Great Expectations pipelines (~1-day setup) supporting 9.3M permits and S$12.1B in duties/GST.</p>
+                    <div class="cite-row"><a class="cite-link" href="index.html#session=2026-04-01&amp;sharing=2">Customs DAISY ↗</a></div>
+                  </section>
+
+                  <section class="deck-card impact-card">
+                    <span class="impact-agency">MDDI · GovTech CDO</span>
+                    <p class="impact-metric">10 days → 1 hour</p>
+                    <h3>WOG DPS/DRP &amp; AI Data Quality</h3>
+                    <p>National quality standards across 100+ agencies operationalized on Databricks with 4-layer medallion gating and AI-drafted YAML rules.</p>
+                    <div class="cite-row"><a class="cite-link" href="index.html#session=2026-05-06&amp;sharing=2">CDO DQ Pipeline ↗</a></div>
+                  </section>
+
+                  <section class="deck-card impact-card">
+                    <span class="impact-agency">PUB · NParks · ServiceSG</span>
+                    <p class="impact-metric">95–97% OCR+LLM</p>
+                    <h3>Multimodal Civic Operations</h3>
+                    <p>PUB AquaSense 5-min canal Telegram alerts, NParks wildlife road-crossing cameras, ServiceSG 4-language transcription, and hybrid medical/SME extraction.</p>
+                    <div class="cite-row"><a class="cite-link" href="index.html#session=2026-07-07-ai&amp;sharing=3">Multimodal AI ↗</a></div>
+                  </section>
+
+                  <section class="deck-card impact-card">
+                    <span class="impact-agency">Health Promotion Board</span>
+                    <p class="impact-metric">24h → Zero-copy</p>
+                    <h3>HPB Population Health Hub</h3>
+                    <p>Eliminated 24-hour weekend CC→GCC data copies using Delta Sharing, template-driven onboarding, and an internal Data Architect Bot.</p>
+                    <div class="cite-row"><a class="cite-link" href="index.html#session=2026-04-01&amp;sharing=3">HPB Standards ↗</a></div>
+                  </section>
+
+                  <section class="deck-card impact-card">
+                    <span class="impact-agency">GovWallet · TechBiz</span>
+                    <p class="impact-metric">10M+ txns · 2/day</p>
+                    <h3>Campaigns &amp; SGTS Trials</h3>
+                    <p>GovEntry ships twice daily with 3–4 devs; NS LifeSG credits &amp; SG Culture Pass moved to Optical CMS; TechBiz cut trial setup from 1–2 weeks.</p>
+                    <div class="cite-row">
+                      <a class="cite-link" href="index.html#session=2026-05-22&amp;sharing=2">GovEntry ↗</a>
+                      <a class="cite-link" href="index.html#session=2026-03-25&amp;sharing=3">TechBiz ↗</a>
+                    </div>
+                  </section>
+
+                  <section class="deck-card impact-card">
+                    <span class="impact-agency">Mandai · GBBP · IronShield</span>
+                    <p class="impact-metric">13 runs · −25% fraud</p>
+                    <h3>Industry &amp; Defense Work</h3>
+                    <p>Mandai Business/Animal 360 Snowflake migration; 13 runs of GovTech Bug Bounty; IronShield autonomous SOC; Veracity AI cutting bot fraud 25% in 2 weeks.</p>
+                    <div class="cite-row">
+                      <a class="cite-link" href="index.html#session=2026-09-03&amp;sharing=3">Mandai ↗</a>
+                      <a class="cite-link" href="index.html#session=2026-06-03-cybersecurity-sept-2025&amp;sharing=1">GBBP ↗</a>
+                      <a class="cite-link" href="index.html#session=2026-11-02&amp;sharing=1">IronShield ↗</a>
+                    </div>
+                  </section>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- SLIDE 8: TRACK DEEP DIVE — AI, DATA, ENGINEERING & PLATFORMS -->
+          <article class="slide" role="group" aria-roledescription="slide" aria-label="8 of 10: Track Deep Dive — AI, Data, Engineering and Platforms" data-slide-id="tracks" data-marker-name="AI · Data · Eng" data-slide-title="AI, Data, Engineering & Platforms">
+            <div class="slide-scroll">
+              <div class="slide-frame">
+                <header class="slide-header">
+                  <p class="slide-kicker"><span class="slide-num">08 / 10</span> Track Deep Dive · 16 Sessions</p>
+                  <h2 class="slide-title">AI, Data, Engineering &amp; Platforms across 2026</h2>
+                  <p class="slide-subtitle">Every session from the four builder tracks—click any meetup to open its full report, speaker chapters, and timestamped recording in the compendium.</p>
+                </header>
+                <div class="track-columns">
+                  <section class="track-column">
+                    <div class="track-col-head">
+                      <span class="track-badge track-ai">AI Track</span>
+                      <span>6 sessions · 24 sharings · 8.5h</span>
+                    </div>
+                    <ul id="track-list-ai" class="mini-session-list">
+                      <li><a class="mini-session" href="index.html#session=2026-09-08"><span class="mini-session-meta">8 Sep 2026 · 1:14:28</span><strong>Practical Controls for Trusted LLMs &amp; AI Systems</strong><small>Litmus/Sentinel evals, AvePoint digital-employee permissions, Slalom governed AI.</small></a></li>
+                      <li><a class="mini-session" href="index.html#session=2026-08-11"><span class="mini-session-meta">11 Aug 2026 · 1:29:58</span><strong>Operational Bottlenecks in Production AI</strong><small>PSD prod realism, SMT/Z3 deterministic guardrails, Palo IT agentic control planes.</small></a></li>
+                      <li><a class="mini-session" href="index.html#session=2026-07-07-ai"><span class="mini-session-meta">7 Jul 2026 · 1:32:42</span><strong>Delivering AI as a Capability</strong><small>PlatformAI portal, unified LLM gateway, multimodal Vision/OCR/Audio &amp; Agent Harness.</small></a></li>
+                      <li><a class="mini-session" href="index.html#session=2026-05-13"><span class="mini-session-meta">13 May 2026 · 1:18:38</span><strong>Scaling Production AI Agents to Enterprise</strong><small>6-pillar agentic platform (AgentCore/LangFuse) &amp; Confluent Kafka/Flink multi-agents.</small></a></li>
+                      <li><a class="mini-session" href="index.html#session=2026-04-09"><span class="mini-session-meta">9 Apr 2026 · 1:30:46</span><strong>Why Data Reality Shapes AI Outcomes</strong><small>Knowledge Ops, synthetic multimodal pipelines, Uniqa RAG &amp; spec-driven dev.</small></a></li>
+                      <li><a class="mini-session" href="index.html#session=2026-03-12"><span class="mini-session-meta">12 Mar 2026 · 1:26:01</span><strong>From AI Ambition to Action</strong><small>Escaping pilot purgatory (PwC), GovTech 3-pillar WOG AI strategy, GeoVector GEO.</small></a></li>
+                    </ul>
+                  </section>
+
+                  <section class="track-column">
+                    <div class="track-col-head">
+                      <span class="track-badge track-data">Data Track</span>
+                      <span>5 sessions · 25 sharings · 8.0h</span>
+                    </div>
+                    <ul id="track-list-data" class="mini-session-list">
+                      <li><a class="mini-session" href="index.html#session=2026-10-02"><span class="mini-session-meta">2 Oct 2026 · 1:28:21</span><strong>From Data to Meaning – Building the Context Layer</strong><small>Semantics as code, minimal ontology delta, Golden SQL &amp; AWS COA over MCP.</small></a></li>
+                      <li><a class="mini-session" href="index.html#session=2026-09-03"><span class="mini-session-meta">3 Sep 2026 · 1:45:09</span><strong>Data Standards that Scale – AI-enabled Engineering</strong><small>GovTech AIDE, Microsoft Fabric IQ ontology &amp; Mandai Wildlife Group transformation.</small></a></li>
+                      <li><a class="mini-session" href="index.html#session=2026-08-04"><span class="mini-session-meta">4 Aug 2026 · 1:33:25</span><strong>Trusted Data for AI and Agentic Workflows</strong><small>IMDA PET Sandbox, Cloak &amp; Mirage, TRUST federated pilots &amp; Terminal 3 TEEs.</small></a></li>
+                      <li><a class="mini-session" href="index.html#session=2026-05-06"><span class="mini-session-meta">6 May 2026 · 1:42:05</span><strong>Engineering Data Quality You Can Trust</strong><small>MDDI DPS/DRP standards, GovTech CDO Databricks DQ &amp; open-source VL ODCS SDK.</small></a></li>
+                      <li><a class="mini-session" href="index.html#session=2026-04-01"><span class="mini-session-meta">1 Apr 2026 · 1:31:18</span><strong>Building Reliable Data Pipelines</strong><small>Redis feature stores, Singapore Customs DAISY (81 datasets) &amp; HPB Delta Sharing.</small></a></li>
+                    </ul>
+                  </section>
+
+                  <section class="track-column">
+                    <div class="track-col-head">
+                      <span class="track-badge track-engineering">Engineering &amp; Platforms</span>
+                      <span>5 sessions · 23 sharings · 7.8h</span>
+                    </div>
+                    <ul id="track-list-eng" class="mini-session-list">
+                      <li><a class="mini-session" href="index.html#session=2026-09-15"><span class="mini-session-meta">15 Sep 2026 · Engineering · 1:29:40</span><strong>Composing a Digital Service Using Platform Products</strong><small>80/20 TPP philosophy (ApplySG, GovEntry, GovWallet, Opus) &amp; JSS case study.</small></a></li>
+                      <li><a class="mini-session" href="index.html#session=2026-08-18"><span class="mini-session-meta">18 Aug 2026 · Engineering · 1:38:44</span><strong>Developer Productivity for the AI Native</strong><small>Airlift ephemeral K8s sandboxes, Iter minimal Go agent &amp; outer-loop bottlenecks.</small></a></li>
+                      <li><a class="mini-session" href="index.html#session=2026-07-07-engineering"><span class="mini-session-meta">7 Jul 2026 · Engineering · 1:53:12</span><strong>Rebuilding Singpass’ Infrastructure Platform</strong><small>3-cluster K8s paved road, SPIFFE/SPIRE, Raft NewSQL &amp; platform-as-a-product.</small></a></li>
+                      <li><a class="mini-session" href="index.html#session=2026-05-22"><span class="mini-session-meta">22 May 2026 · Engineering · 1:22:36</span><strong>Balancing Stability &amp; Agility in Multi-Product Suites</strong><small>GovWallet suite API-first design, twice-daily CI deploys &amp; Optical CMS self-service.</small></a></li>
+                      <li><a class="mini-session" href="index.html#session=2026-03-25"><span class="mini-session-meta">25 Mar 2026 · Platforms · 1:22:50</span><strong>Evolving Landscape of Workflow Executions</strong><small>Opus on Temporal, durable execution primitives &amp; TechBiz self-service SGTS trials.</small></a></li>
+                    </ul>
+                  </section>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- SLIDE 9: CYBERSECURITY DEEP DIVE -->
+          <article class="slide" role="group" aria-roledescription="slide" aria-label="9 of 10: Cybersecurity Evolution Across 7 Editions" data-slide-id="cybersecurity" data-marker-name="Cybersecurity" data-slide-title="Cybersecurity Evolution">
+            <div class="slide-scroll">
+              <div class="slide-frame">
+                <header class="slide-header">
+                  <p class="slide-kicker"><span class="slide-num">09 / 10</span> Cybersecurity Track · 7 Editions · 43 Sharings · 8.4h</p>
+                  <h2 class="slide-title">From security fundamentals to agentic defense &amp; OT 7</h2>
+                  <p class="slide-subtitle">The largest track in the compendium traces a full year of defensive evolution—from log prioritization and bug bounties to post-quantum readiness, Zero Standing Privilege, and hardware isolation.</p>
+                </header>
+                <div class="cyber-timeline">
+                  <a class="cyber-step" href="index.html#session=2026-06-03-cybersecurity-sept-2025">
+                    <span class="cyber-edition">SEP 2025</span>
+                    <h3>Foundations &amp; Bug Bounty</h3>
+                    <p>3-step log prioritization, 13 runs of GovTech Bug Bounty, Q-Day crypto inventory, CNAPP, AD recovery &amp; GenAI visibility.</p>
+                    <span class="cyber-foot">6 sharings · Open ↗</span>
+                  </a>
+                  <a class="cyber-step" href="index.html#session=2026-06-03-cybersecurity-oct-2025">
+                    <span class="cyber-edition">OCT 2025</span>
+                    <h3>Ransomware &amp; AI Bots</h3>
+                    <p>BitLocker TPM hygiene, behavioral ML cutting bot fraud 25%, nation-state APTs, reverse-anomaly LotL &amp; unified exposure.</p>
+                    <span class="cyber-foot">6 sharings · Open ↗</span>
+                  </a>
+                  <a class="cyber-step" href="index.html#session=2026-06-03-cybersecurity-jan-2026">
+                    <span class="cyber-edition">JAN 2026</span>
+                    <h3>Passkeys &amp; IAM Scale</h3>
+                    <p>CTI reality check, mandatory passkeys, GovTech IAM tool scanning 3,000 AWS accounts, IGA for agents, data diodes &amp; zero-CVE images.</p>
+                    <span class="cyber-foot">6 sharings · Open ↗</span>
+                  </a>
+                  <a class="cyber-step" href="index.html#session=2026-06-04-cybersecurity-mar-2026">
+                    <span class="cyber-edition">MAR 2026</span>
+                    <h3>LAVA &amp; Golden Hour</h3>
+                    <p>Privilege-centric ISPM, business-context risk, GovTech LAVA threat modeling, test-train-retest cyber ranges &amp; AI blue-team IR.</p>
+                    <span class="cyber-foot">6 sharings · Open ↗</span>
+                  </a>
+                  <a class="cyber-step" href="index.html#session=2026-06-04-cybersecurity-may-2026">
+                    <span class="cyber-edition">MAY 2026</span>
+                    <h3>Mythos, SOC &amp; PQC</h3>
+                    <p>Assumed-breach after Claude Mythos, Splunk Agentic SOC + MCP, Protos Trust Fabric, CISO Navigator &amp; NIST ML-KEM/ML-DSA roadmap.</p>
+                    <span class="cyber-foot">6 sharings · Open ↗</span>
+                  </a>
+                  <a class="cyber-step" href="index.html#session=2026-11-05">
+                    <span class="cyber-edition">JUL 2026</span>
+                    <h3>GCC Zero Standing</h3>
+                    <p>Actionable CTI validation, Cloudsec Trace Control, runtime identity, Mythos flywheel, WOG PAM lifecycle &amp; live GCC SCA demo.</p>
+                    <span class="cyber-foot">7 sharings · Open ↗</span>
+                  </a>
+                  <a class="cyber-step" href="index.html#session=2026-11-02">
+                    <span class="cyber-edition">OCT 2026</span>
+                    <h3>IronShield &amp; OT 7</h3>
+                    <p>Attack-chain risk, Automation Anywhere IronShield SOC, BAE IA telemetry, Acronis identity recovery, Layer 1 defense &amp; Singapore OT 7 TR.</p>
+                    <span class="cyber-foot">6 sharings · Open ↗</span>
+                  </a>
+                </div>
+                <div class="cyber-summary-bar">
+                  <div class="cyber-takeaway">
+                    <strong>Proving beats passive knowing</strong>
+                    <p>Continuous control validation, automated AWS attack-path analysis, and test-train-retest drills replace point-in-time checklists.</p>
+                  </div>
+                  <div class="cyber-takeaway">
+                    <strong>Identity is the live control plane</strong>
+                    <p>Passkeys for humans, Zero Standing Privilege in GCC, and scoped non-human identities with kill switches for autonomous agents.</p>
+                  </div>
+                  <div class="cyber-takeaway">
+                    <strong>Containment &amp; physical fundamentals</strong>
+                    <p>Immutable air-gapped recovery, Layer 1 hardware isolation, post-quantum CBOMs, and the national OT 7 architecture defend critical systems.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- SLIDE 10: PRINCIPLES & COMPLETE 23-VIDEO ATLAS -->
+          <article class="slide" role="group" aria-roledescription="slide" aria-label="10 of 10: Enduring Principles and Complete 23-Session Atlas" data-slide-id="archive" data-marker-name="All 23 Videos" data-slide-title="Principles & Complete Archive">
+            <div class="slide-scroll">
+              <div class="slide-frame">
+                <header class="slide-header">
+                  <p class="slide-kicker"><span class="slide-num">10 / 10</span> Synthesis &amp; Complete Atlas</p>
+                  <h2 class="slide-title">Five enduring principles — and every 2026 session</h2>
+                  <p class="slide-subtitle">Distilled from 115 practitioner sharings. Filter and jump directly into any of the 23 full reports and recordings.</p>
+                </header>
+
+                <div class="principles-strip">
+                  <div class="principle-pill">
+                    <span>01 · SYSTEMS</span>
+                    <strong>Trust is a system property</strong>
+                    <p>Build evals, boundaries, provenance, and observability around models—never rely on model upgrades alone.</p>
+                  </div>
+                  <div class="principle-pill">
+                    <span>02 · CONTEXT</span>
+                    <strong>Version context like code</strong>
+                    <p>Encode definitions, ODCS contracts, and Golden SQL in Git so humans and agents share one key signature.</p>
+                  </div>
+                  <div class="principle-pill">
+                    <span>03 · COMPOSITION</span>
+                    <strong>Pave the 80% road</strong>
+                    <p>Compose hardened shared platforms for plumbing so squads invest 100% of energy in policy and citizen UX.</p>
+                  </div>
+                  <div class="principle-pill">
+                    <span>04 · CONTAINMENT</span>
+                    <strong>Bound every autonomy</strong>
+                    <p>Enforce Zero Standing Privilege, deterministic solvers, hardware isolation, and kill switches by default.</p>
+                  </div>
+                  <div class="principle-pill">
+                    <span>05 · HUMANS</span>
+                    <strong>Scale human judgment</strong>
+                    <p>AI owns execution speed; accountable humans own architecture, ethics, trade-offs, and production sign-off.</p>
+                  </div>
+                </div>
+
+                <div class="atlas-head">
+                  <div id="atlas-filters" class="atlas-filters" role="group" aria-label="Filter all 23 sessions by track"></div>
+                  <span id="atlas-count" class="deck-chapter-crumb" style="display:inline">Showing all 23 sessions</span>
+                </div>
+
+                <div id="atlas-grid" class="atlas-grid">
+                  <p class="slide-subtitle">Loading all 23 sessions from archive…</p>
+                </div>
+
+                <div class="closing-bar">
+                  <span class="cover-window" style="margin:0">Every slide links directly to source practitioner reports in the STACK Meetups Compendium.</span>
+                  <div class="closing-actions">
+                    <a class="button primary" href="index.html">Explore full compendium <span aria-hidden="true">↗</span></a>
+                    <a class="button secondary" href="summaries/compiled-pointers.md">Compiled Markdown index</a>
+                    <button class="button secondary" type="button" data-goto="0">Back to slide 1</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+
+        </div>
+
+        <p id="deck-announcer" class="sr-only" role="status" aria-live="polite"></p>
+      </section>
+    </main>
+
+    <footer class="deck-dock">
+      <div class="deck-progress-rail" aria-hidden="true">
+        <div id="deck-progress-fill" class="deck-progress-fill"></div>
+      </div>
+      <div class="deck-dock-inner">
+        <button id="mobile-prev" class="deck-action-btn dock-step-btn" type="button" data-direction="previous" aria-label="Previous slide"><span aria-hidden="true">←</span><span class="dock-step-text">Prev</span></button>
+        <nav id="deck-markers" class="deck-markers" aria-label="Choose a slide"></nav>
+        <button id="mobile-next" class="deck-action-btn dock-step-btn" type="button" data-direction="next" aria-label="Next slide"><span class="dock-step-text">Next</span><span aria-hidden="true">→</span></button>
+        <span class="dock-hint">← → keys · Swipe · G overview</span>
+      </div>
+    </footer>
+  </div>
+
+  <dialog id="overview-dialog" class="overview-dialog" aria-labelledby="overview-title">
+    <div class="overview-shell">
+      <div class="overview-head">
+        <h2 id="overview-title">Slideshow overview (10 slides)</h2>
+        <button id="close-overview" class="deck-action-btn" type="button">Close</button>
+      </div>
+      <div id="overview-grid" class="overview-grid"></div>
+    </div>
+  </dialog>
+
+  <script type="module" src="year-in-review.js"></script>
+</body>
+</html>
