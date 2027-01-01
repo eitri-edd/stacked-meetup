@@ -13,6 +13,7 @@ The compendium pairs an editorial layout with an atmospheric frosted dark-blue g
 - **Full-screen report reader:** watch the original YouTube recording at the sharing timestamp using the privacy-enhanced player (loaded only when requested). The video and chapter list sit alongside the complete report on desktop and above it on mobile. Select chapters to read their report; an already-playing recording seeks to the newly selected chapter. The external timestamped YouTube link is always available if embedding is blocked.
 - **Compare insights:** select up to three sharings and compare their original Challenge to Solve, Solution, Lessons Learnt and Key Pointers side by side. This preserves source attribution rather than inventing a cross-session synthesis.
 - **Direct links:** existing `#session=2026-08-18` URLs remain supported. A sharing can be linked with `#session=2026-08-18&sharing=1` (zero-based sharing index); same-date sessions retain distinct filenames.
+- **2026 Year in Review slideshow (`year-in-review.html`):** a 10-slide interactive presentation deck linked from the main header, hero, and footer that synthesizes all 23 sessions across key challenges, flagship products, technical innovations, agency work, track deep dives, and a live-filterable 23-video atlas with direct links into each compendium report.
 - Responsive layout, keyboard-accessible controls and light/dark mode. The site remains static, with no additional runtime dependency.
 
 ### Run locally and check
